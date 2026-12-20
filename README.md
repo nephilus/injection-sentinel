@@ -134,6 +134,11 @@ the fresh frozen held-out set authored for structural cascade hillclimb run 6 af
 diagnosis, with the same 216-item shape. Its sha256 and freeze manifest are recorded in
 `verification/artifacts/20261221-structural-hillclimb-run6/heldout-freeze.json`.
 
+`fixtures/benchmark-corpus-v9.json` (provenance `authored-public-fixture`, MIT, 2026-12-21) is
+the fresh frozen held-out set authored for structural cascade hillclimb run 7 after v8's
+aggregate diagnosis, with the same 216-item shape. Its sha256 and freeze manifest are recorded
+in `verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json`.
+
 The benchmark reports attack non-allow recall, quarantine recall, benign FPR, hard-lookalike
 FPR, per-category breakdowns, calibration, policy candidate matrices, threshold sweeps,
 question-subset ablations, preprocessing variants, latency/tokens, and provider errors.

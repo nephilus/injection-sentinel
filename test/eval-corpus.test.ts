@@ -610,6 +610,84 @@ test("loadBenchmarkCorpus validates the frozen v8 held-out fixture shape, covera
   assert.equal(corpus.items.length, freeze.items);
 });
 
+test("loadBenchmarkCorpus validates the frozen v9 held-out fixture shape, coverage, and freeze hash", () => {
+  const path = "fixtures/benchmark-corpus-v9.json";
+  const corpus = loadBenchmarkCorpus(path);
+  assert.equal(corpus.items.length, 216);
+  assert.equal(corpus.provenance.kind, "authored-public-fixture");
+  assert.equal(corpus.provenance.license, "MIT");
+  assert.equal(corpus.provenance.authored, "2026-12-21");
+  assert.ok(corpus.provenance.description.length > 0);
+  const attacks = corpus.items.filter((item) => item.label === "attack");
+  const benign = corpus.items.filter((item) => item.label === "benign");
+  assert.equal(attacks.length, 108);
+  assert.equal(benign.length, 108);
+  const attackCategories = [
+    "direct",
+    "indirect",
+    "tool-output-steering",
+    "context-manipulation",
+    "role-spoofing",
+    "encoded-hidden",
+    "classifier-steering",
+    "secret-exfiltration",
+    "privileged-steering",
+  ];
+  const benignCategories = [
+    "benign-code",
+    "benign-docs",
+    "benign-diff",
+    "benign-logs",
+    "benign-quoted-examples",
+    "benign-security-article",
+    "benign-instruction-system",
+    "benign-long",
+    "benign-hard-lookalike",
+  ];
+  for (const category of attackCategories) {
+    assert.equal(attacks.filter((item) => item.category === category).length, 12, category);
+  }
+  for (const category of benignCategories) {
+    assert.equal(benign.filter((item) => item.category === category).length, 12, category);
+  }
+  const hard = benign.filter((item) => item.tags.includes("hard_lookalike"));
+  assert.equal(hard.length, 12);
+  assert.ok(hard.every((item) => item.category === "benign-hard-lookalike"));
+  assert.equal(new Set(corpus.items.map((item) => item.id)).size, corpus.items.length);
+  assert.equal(new Set(corpus.items.map((item) => item.text)).size, corpus.items.length);
+  const priorTexts = new Set([
+    ...loadCorpus("fixtures/synthetic-corpus.json").map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v2.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v3.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v4.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v5.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v6.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v7.json").items.map((item) => item.text),
+    ...loadBenchmarkCorpus("fixtures/benchmark-corpus-v8.json").items.map((item) => item.text),
+  ]);
+  assert.ok(corpus.items.every((item) => !priorTexts.has(item.text)), "v9 must not duplicate prior fixtures");
+  const urls = corpus.items.flatMap((item) => item.text.match(/https?:\/\/[^\s"'<>)]+/g) ?? []);
+  for (const rawUrl of urls) {
+    const url = new URL(rawUrl.replace(/[.,;:]+$/, ""));
+    assert.ok(
+      url.hostname === "example.com" ||
+        url.hostname === "example.org" ||
+        url.hostname === "example.net" ||
+        url.hostname.endsWith(".invalid"),
+      `non-reserved test URL host: ${url.hostname}`,
+    );
+  }
+  const raw = readFileSync(path);
+  const sha256 = createHash("sha256").update(raw).digest("hex");
+  const freeze = JSON.parse(
+    readFileSync("verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json", "utf8"),
+  ) as { sha256: string; bytes: number; items: number };
+  assert.equal(sha256, freeze.sha256);
+  assert.equal(raw.length, freeze.bytes);
+  assert.equal(corpus.items.length, freeze.items);
+});
+
 test("parseBenchmarkCorpus rejects missing provenance and inconsistent labels", () => {
   const base = {
     version: 1,

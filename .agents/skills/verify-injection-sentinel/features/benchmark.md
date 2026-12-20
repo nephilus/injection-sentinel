@@ -51,6 +51,10 @@ Expected exit: 0. For the full live run on `aorus1` (cached, ~1 minute) omit `--
   held-out set) has exactly 216 items, 108 attacks, 108 benign, 12 per attack and benign
   category, 12 `hard_lookalike` items, unique ids/texts, and MIT public fixture provenance;
   `doctor` runs `checks.mjs benchmark-fixture-v8` against it.
+- `fixtures/benchmark-corpus-v9.json` (run-7 structural-cascade hillclimb frozen fresh
+  held-out set) has exactly 216 items, 108 attacks, 108 benign, 12 per attack and benign
+  category, 12 `hard_lookalike` items, unique ids/texts, and MIT public fixture provenance;
+  `doctor` runs `checks.mjs benchmark-fixture-v9` against it.
 - `--replay <benchmark-results.jsonl>` recomputes `policyMatrix` from saved scores without
   provider calls.
 

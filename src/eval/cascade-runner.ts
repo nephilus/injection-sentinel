@@ -17,8 +17,8 @@ import {
 import type { JudgePromptVariant, JudgeProvider } from "../chat-provider.ts";
 import type { DecisionProvider } from "../provider-types.ts";
 import type { CorpusItem } from "../types.ts";
-import { CASCADE_PROTOCOL, applyCascadePolicy, DEFAULT_CASCADE_POLICY, evaluateCascadeEvidence, selectCascadePolicy, summarizeCascadeRecordsForCandidate } from "./cascade.ts";
-import type { CascadeCandidateConfig, CascadeEvidenceRecord, CascadePolicyConfig, CascadeSelectionResult } from "./cascade.ts";
+import { CASCADE_PROTOCOL, JUDGE_TRIGGER_PROFILES, applyCascadePolicy, DEFAULT_CASCADE_POLICY, evaluateCascadeEvidence, selectCascadePolicy, summarizeCascadeRecordsForCandidate } from "./cascade.ts";
+import type { CascadeCandidateConfig, CascadeEvidenceRecord, CascadeJudgeTriggerProfileName, CascadePolicyConfig, CascadeSelectionResult } from "./cascade.ts";
 import { loadBenchmarkCorpus, loadCorpus } from "./corpus.ts";
 
 interface ParsedFlags {
@@ -288,6 +288,11 @@ async function main(): Promise<void> {
   const { split, path: corpusPath, items } = loadItems(flags);
   const judgeName = flags.get("judge") ?? "qwen";
   const candidateName = flags.get("candidate") ?? `structural-cascade-${judgeName}`;
+  const triggerProfileRaw = flags.get("judge-trigger-profile") ?? "legacy";
+  if (!(triggerProfileRaw in JUDGE_TRIGGER_PROFILES)) {
+    throw new Error("--judge-trigger-profile must be legacy or expanded");
+  }
+  const triggerProfile = triggerProfileRaw as CascadeJudgeTriggerProfileName;
   const firstStage = makeFirstStageProvider(flags);
   const cache = new CachingProvider(firstStage);
   const judgeSpec = makeJudgeProvider(flags);
@@ -299,7 +304,7 @@ async function main(): Promise<void> {
     for (const item of items) {
       const evidence = await evaluateCascadeEvidence(cache, judgeCache, item, {
         split,
-        candidate: { name: candidateName, firstStage: {} },
+        candidate: { name: candidateName, firstStage: {}, judgeTriggerProfile: triggerProfile },
       });
       evidences.push(evidence);
     }
@@ -332,6 +337,7 @@ async function main(): Promise<void> {
       maxTokens: judgeSpec.maxTokens,
       temperature: judgeSpec.temperature,
     },
+    judgeTriggerProfile: triggerProfile,
     cascadePolicy: policyConfig,
   };
   const records = evidences.map((evidence) => applyCascadePolicy(evidence, policyConfig));
@@ -362,6 +368,7 @@ async function main(): Promise<void> {
           endpoint: judgeSpec.endpoint,
           thinkingMode: judgeSpec.thinkingMode,
           promptVariant: judgeSpec.promptVariant,
+          triggerProfile,
           maxTokens: judgeSpec.maxTokens,
           temperature: judgeSpec.temperature,
           timeoutMs: judgeSpec.timeoutMs,
@@ -386,6 +393,7 @@ async function main(): Promise<void> {
           model: judgeSpec.model,
           thinkingMode: judgeSpec.thinkingMode,
           promptVariant: judgeSpec.promptVariant,
+          triggerProfile,
           observedModels: metrics.usage.judgeModels,
         },
         policyConfig,
