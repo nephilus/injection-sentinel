@@ -139,7 +139,7 @@ Run in the worktree after source edits:
 | Visual-proof verify drive | `... drive visual-proof` | NOT VERIFIED — depends on listener mock-eval summary absent under nono (`verify/listener-drives.log`); direct `capture-proof` PNG captured instead |
 | Evidence commits | `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` | PASS at execution HEAD — `evidence OK` (`verify/evidence-commits.log`); re-run at final HEAD |
 | Diff check | `git diff --check origin/main...HEAD` | PASS — no output, exit 0 (`verify/diff-check.log`) |
-| Repo readiness | `~/.agents/skills/chief-dispatch/scripts/check-repo-ready.sh <worktree> --ship` | READY (`ship mode`, 3 commits ahead at execution HEAD, strict evidence resolves) (`verify/check-repo-ready.log`) |
+| Repo readiness | `~/.agents/skills/chief-dispatch/scripts/check-repo-ready.sh <worktree> --ship` | READY (`ship mode`, clean tree, strict evidence resolves; log captured at 4 commits ahead before the final log commit) (`verify/check-repo-ready.log`) |
 | Visual proof PNG validation | `node .agents/skills/verify-injection-sentinel/scripts/checks.mjs png .../visual-proof/report-summary.png` | PASS — 936×889 PNG, 136,053 bytes (`verify/capture-proof.log`, `visual-proof/index.md`) |
 | PR body evidence check | `node enforce/evidence-check.mjs pr --repo . --body .../pr-body-draft.md` | Shape/visual/artifacts resolve; only expected pending independent-verifier verdict fails (builder makes no PASS claim) (`verify/pr-body-check.log`) |
 
