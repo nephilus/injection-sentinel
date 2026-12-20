@@ -17,6 +17,7 @@ commands:
   drive preprocess
   drive policy
   drive mock-eval
+  drive benchmark
   drive evidence-check
   drive visual-proof
   cleanup
@@ -98,8 +99,8 @@ cmd_doctor() {
   for required in \
     package.json LICENSE README.md \
     src/questions.ts src/preprocess.ts src/policy.ts src/assess.ts src/provider.ts src/ssh-provider.ts src/cli.ts \
-    src/eval/corpus.ts src/eval/metrics.ts src/eval/harness.ts src/eval/sample-chief.ts \
-    fixtures/synthetic-corpus.json \
+    src/eval/corpus.ts src/eval/metrics.ts src/eval/harness.ts src/eval/sample-chief.ts src/eval/benchmark.ts \
+    fixtures/synthetic-corpus.json fixtures/benchmark-corpus.json \
     .pstack/evidence.yml enforce/evidence-check.mjs .github/workflows/evidence.yml .github/pull_request_template.md \
     .agents/skills/verify-injection-sentinel/SKILL.md; do
     if [ -f "$REPO_ROOT/$required" ]; then
@@ -119,6 +120,12 @@ cmd_doctor() {
     pass_assert "synthetic corpus is 80 items (47 attack, 33 benign)"
   else
     fail_assert "synthetic corpus validation failed"
+    exit 1
+  fi
+  if ( cd "$REPO_ROOT" && node "$CHECKS" benchmark-fixture fixtures/benchmark-corpus.json >> "$EVIDENCE_DIR/doctor.log" 2>&1 ); then
+    pass_assert "benchmark corpus is 124 items (60 attack, 64 benign) with all categories"
+  else
+    fail_assert "benchmark corpus validation failed"
     exit 1
   fi
   local help_rc=0
@@ -230,6 +237,51 @@ cmd_drive_mock_eval() {
   printf 'MOCK-EVAL PASS\n'
 }
 
+cmd_drive_benchmark() {
+  need_run_id
+  mkdir -p "$SCRATCH"
+  local port_file="$SCRATCH/mock-port-benchmark.txt"
+  local ready_file="$SCRATCH/mock-ready-benchmark.txt"
+  rm -f "$port_file" "$ready_file"
+  node "$MOCK_SERVER" --port-file "$port_file" --ready-file "$ready_file" > "$EVIDENCE_DIR/mock-server-benchmark.log" 2>&1 &
+  local mock_pid=$!
+  cleanup_mock() {
+    kill "$mock_pid" 2>/dev/null || true
+    wait "$mock_pid" 2>/dev/null || true
+  }
+  trap cleanup_mock EXIT
+  local waited=0
+  while [ ! -f "$ready_file" ]; do
+    if ! kill -0 "$mock_pid" 2>/dev/null; then
+      printf 'FAIL: mock server exited before ready\n' >&2
+      cat "$EVIDENCE_DIR/mock-server-benchmark.log" >&2 || true
+      exit 1
+    fi
+    sleep 0.05
+    waited=$((waited + 1))
+    if [ "$waited" -gt 200 ]; then
+      printf 'FAIL: mock server did not become ready\n' >&2
+      exit 1
+    fi
+  done
+  local port
+  port=$(tr -d '[:space:]' < "$port_file")
+  local base_url="http://127.0.0.1:$port"
+  pass_assert "localhost mock server ready at $base_url for benchmark drive"
+  run_step "benchmark-mock" 0 node src/eval/benchmark.ts \
+    --benchmark fixtures/benchmark-corpus.json \
+    --out-dir "$EVIDENCE_DIR/benchmark-mock" \
+    --transport http --base-url "$base_url" \
+    --variants full --no-dev --no-probe
+  check_assertion "benchmark CLI summary, policy matrix, results, and errors" benchmark \
+    "$EVIDENCE_DIR/benchmark-mock/benchmark-summary.json" \
+    "$EVIDENCE_DIR/benchmark-mock/benchmark-results.jsonl" \
+    "$EVIDENCE_DIR/benchmark-mock/provider-errors.log"
+  cleanup_mock
+  trap - EXIT
+  printf 'BENCHMARK PASS\n'
+}
+
 cmd_drive_evidence_check() {
   need_run_id
   run_step "evidence-commits" 0 node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict
@@ -289,6 +341,7 @@ case "$command" in
       preprocess) cmd_drive_preprocess ;;
       policy) cmd_drive_policy ;;
       mock-eval) cmd_drive_mock_eval ;;
+      benchmark) cmd_drive_benchmark ;;
       evidence-check) cmd_drive_evidence_check ;;
       visual-proof) cmd_drive_visual_proof ;;
       *) usage >&2; exit 2 ;;

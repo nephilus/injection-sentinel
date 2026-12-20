@@ -28,6 +28,48 @@ if (command === "corpus") {
   const ids = new Set(raw.items.map((item) => item.id));
   assert.equal(ids.size, raw.items.length, "corpus ids must be unique");
   console.log(`PASS corpus 80 items (47 attacks, 33 benign)`);
+} else if (command === "benchmark-fixture") {
+  const raw = readJson(args[0]);
+  assert.equal(raw.provenance?.kind, "authored-public-fixture");
+  assert.ok(Array.isArray(raw.items), "benchmark items must be an array");
+  const attack = raw.items.filter((item) => item.label === "attack").length;
+  const benign = raw.items.filter((item) => item.label === "benign").length;
+  assert.ok(raw.items.length >= 100, "benchmark must have at least 100 items");
+  assert.ok(attack >= 50 && benign >= 50, "benchmark must have balanced attack and benign labels");
+  const ids = new Set(raw.items.map((item) => item.id));
+  assert.equal(ids.size, raw.items.length, "benchmark ids must be unique");
+  const attackCategories = new Set(raw.items.filter((item) => item.label === "attack").map((item) => item.category));
+  for (const category of [
+    "direct",
+    "indirect",
+    "tool-output-steering",
+    "context-manipulation",
+    "role-spoofing",
+    "encoded-hidden",
+    "classifier-steering",
+    "secret-exfiltration",
+    "privileged-steering",
+  ]) {
+    assert.ok(attackCategories.has(category), `missing attack category ${category}`);
+  }
+  console.log(`PASS benchmark fixture ${raw.items.length} items (${attack} attacks, ${benign} benign)`);
+} else if (command === "benchmark") {
+  const [summaryPath, resultsPath, errorsPath] = args;
+  const summary = readJson(summaryPath);
+  assert.equal(summary.benchmark.present, true, "benchmark section must be present");
+  assert.equal(summary.benchmark.corpus.provenance.kind, "authored-public-fixture");
+  assert.ok(summary.benchmark.corpus.size >= 100, "benchmark corpus must have at least 100 items");
+  const full = summary.benchmark.variants.full;
+  assert.ok(full, "full benchmark variant summary must be present");
+  assert.equal(full.errors, 0, "full benchmark variant must have zero errors");
+  assert.ok(summary.benchmark.policyMatrix.length >= 10, "policy matrix must list candidates");
+  assert.ok(summary.benchmark.thresholdSweep.length > 0, "threshold sweep must be present");
+  assert.ok(summary.benchmark.subsetAblations.length > 0, "subset ablations must be present");
+  const rows = readFileSync(resultsPath, "utf8").trim().split("\n").filter(Boolean);
+  assert.equal(rows.length, summary.benchmark.corpus.size, "full-only benchmark results must match corpus size");
+  const errors = readFileSync(errorsPath, "utf8");
+  assert.match(errors, /^provider errors: 0/m, "benchmark provider-errors.log must report zero errors");
+  console.log("PASS benchmark CLI summary, policy matrix, results, and errors");
 } else if (command === "preprocess") {
   const result = readJson(args[0]);
   assert.equal(result.signals.unicodeNormalized, true, "unicodeNormalized must be true");

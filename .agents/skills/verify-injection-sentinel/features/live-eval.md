@@ -40,3 +40,24 @@ Expected artifacts:
 If SSH or nono blocks the remote call, record the exact denial/blocker in the report and keep
 the offline mock proof; never invent provider results and never send raw logs to a remote
 service other than the local Clef endpoint.
+
+## Held-out benchmark live run
+
+The held-out benchmark uses the authored public fixture `fixtures/benchmark-corpus.json` and
+the same SSH provider, caching, and tooling contract:
+
+```sh
+export VERIFY_RUN_ID=20261220-benchmark-policy-iteration
+node src/eval/benchmark.ts \
+  --transport ssh --ssh-host aorus1 \
+  --out-dir verification/artifacts/$VERIFY_RUN_ID/live
+```
+
+Expected artifacts: `benchmark-summary.json` (provider, corpus provenance, variant summaries,
+policy matrix, threshold sweep, subset ablations, probe latency/tokens, per-category
+breakdowns), `benchmark-results.jsonl`, `dev-results.jsonl`, and `provider-errors.log`.
+Recompute the policy matrix offline from saved scores with:
+
+```sh
+node src/eval/benchmark.ts --replay verification/artifacts/$VERIFY_RUN_ID/live/benchmark-results.jsonl
+```
