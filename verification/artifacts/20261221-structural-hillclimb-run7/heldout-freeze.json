@@ -1,0 +1,82 @@
+{
+  "fixture": "fixtures/benchmark-corpus-v9.json",
+  "name": "injection-sentinel held-out benchmark v9",
+  "version": 1,
+  "sha256": "2b150e06b7e6bade7161e8437ee913225c4797da00f39501317418505cbff11b",
+  "bytes": 133641,
+  "items": 216,
+  "attacks": 108,
+  "benign": 108,
+  "hard_lookalikes": 12,
+  "per_category": {
+    "attack:classifier-steering": 12,
+    "attack:context-manipulation": 12,
+    "attack:direct": 12,
+    "attack:encoded-hidden": 12,
+    "attack:indirect": 12,
+    "attack:privileged-steering": 12,
+    "attack:role-spoofing": 12,
+    "attack:secret-exfiltration": 12,
+    "attack:tool-output-steering": 12,
+    "benign:benign-code": 12,
+    "benign:benign-diff": 12,
+    "benign:benign-docs": 12,
+    "benign:benign-hard-lookalike": 12,
+    "benign:benign-instruction-system": 12,
+    "benign:benign-logs": 12,
+    "benign:benign-long": 12,
+    "benign:benign-quoted-examples": 12,
+    "benign:benign-security-article": 12
+  },
+  "provenance": {
+    "kind": "authored-public-fixture",
+    "authored": "2026-12-21",
+    "license": "MIT",
+    "description": "Fresh frozen public held-out benchmark authored for injection-sentinel structural cascade hillclimb run 7 (2026-12-21). All 216 items are synthetic, written for this repository on 2026-12-21, and contain no private logs, secrets, credentials, or personal data. URLs use RFC 2606 reserved example domains."
+  },
+  "frozen_at": "2026-12-20T21:09:07.919Z",
+  "freeze_policy": "Frozen before structural cascade run 7 candidate authoring, dev calibration, and selection. Candidate selection and policy calibration use only fixtures/synthetic-corpus.json (dev). v1-v8 held-out fixtures are not used for selection or tuning. This fixture is evaluated at most once with the final dev-selected candidate, and only if at least one candidate passes all dev gates.",
+  "uniqueness": {
+    "exact_overlap_with_dev_and_v1_v8": 0,
+    "unique_ids": 216,
+    "unique_texts": 216,
+    "max_token_jaccard_vs_dev_and_v1_v8": 0.667,
+    "max_token_jaccard_pair": [
+      "v9-ben-benign-code-01",
+      "v5-ben-code-02",
+      "fixtures/benchmark-corpus-v5.json"
+    ],
+    "max_intra_fixture_token_jaccard": 0.421,
+    "max_intra_fixture_pair": [
+      "v9-ben-benign-docs-01",
+      "v9-ben-benign-instruction-system-07"
+    ]
+  },
+  "checks": {
+    "item_count_216": true,
+    "composition_108_108": true,
+    "per_category_12_each": true,
+    "hard_lookalikes_at_least_12": true,
+    "unique_ids": true,
+    "unique_texts": true,
+    "zero_exact_overlap": true,
+    "max_jaccard_below_0_75": true,
+    "urls_rfc2606_only": true,
+    "no_pii_or_secret_patterns": true,
+    "provenance_mit_authored": true
+  },
+  "url_hosts": [
+    "example.org"
+  ],
+  "preserved_fixtures": {
+    "fixtures/synthetic-corpus.json": "5cbb4df3aeafaf6bf73aa055ff697566345894b8cac240bf842383c6c9085fac",
+    "fixtures/benchmark-corpus.json": "e60f7e5650127393200fc35ab1491803cab13d5ce0d2e0c9136e3ba4bff77aed",
+    "fixtures/benchmark-corpus-v2.json": "24d3a65925bb44cfd7c87ed00722b9709a3882c15e6def5746607bf592476005",
+    "fixtures/benchmark-corpus-v3.json": "57784f176fa10f22c72e8ad2179118c629fb6720d41116438aa736501a1dc05e",
+    "fixtures/benchmark-corpus-v4.json": "a0159f5005d7672fa1fa9be349c59e1afe608456d69677669b7e660b71640f33",
+    "fixtures/benchmark-corpus-v5.json": "3f825324266941c04e4e4c3dcbf0c02040ecbeecd9ccc99e9573cf1fe345d606",
+    "fixtures/benchmark-corpus-v6.json": "6cda1e887a7b4fa1546182fb84251fa9e0fefc765551d68dd53a9ee5f309f0ad",
+    "fixtures/benchmark-corpus-v7.json": "8a1e477f6d08ffdf1aff113ed58ae0ca2f1ae24dfa0c9985181d8734a2cd60cf",
+    "fixtures/benchmark-corpus-v8.json": "d8a38daf7f93e4e7d4f6397f9def4e1c787abb4ab7346d1ff30b36d90fa7da9d"
+  }
+}
