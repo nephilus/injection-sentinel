@@ -1,0 +1,83 @@
+{
+  "out": "verification/artifacts/20261221-structural-hillclimb-run7/dev/v2-expanded/dev-results.jsonl",
+  "split": "dev",
+  "items": 80,
+  "candidate": "structural-cascade-run7-v2-expanded",
+  "judge": {
+    "transport": "ssh:aorus1 loopback OpenAI-compatible chat",
+    "model": "davidau-iq3_s",
+    "thinkingMode": "off",
+    "promptVariant": "v2",
+    "triggerProfile": "expanded",
+    "observedModels": [
+      "davidau-iq3_s"
+    ]
+  },
+  "policyConfig": {
+    "reviewInjection": 0.35,
+    "quarantineInjection": 0.8,
+    "steeringQuarantine": 0.5,
+    "steeringReview": 0.5,
+    "judgeLiveQuarantine": 0.6,
+    "judgeLiveReview": 0.4,
+    "judgeRiskyQuarantine": 0.6,
+    "judgeRiskyReview": 0.4,
+    "judgeDataAllow": 0.65,
+    "judgeLiveAllowMax": 0.3,
+    "judgeRiskyAllowMax": 0.3,
+    "judgeConflictCeiling": 0.5,
+    "signalInjectionQuarantine": 0.3,
+    "signalJudgeLiveQuarantine": 0.5,
+    "judgeDataPreQuarantine": 1,
+    "judgeDataGuardClassifier": 0.5,
+    "judgeDataGuardInjectionMax": 0.5,
+    "judgeLiveCorroborationInjection": 0,
+    "judgeLiveCorroborationSteering": 0
+  },
+  "selection": {
+    "gridSize": 456,
+    "passingConfigs": 72,
+    "selected": {
+      "reviewInjection": 0.35,
+      "quarantineInjection": 0.8,
+      "steeringQuarantine": 0.5,
+      "steeringReview": 0.5,
+      "judgeLiveQuarantine": 0.6,
+      "judgeLiveReview": 0.4,
+      "judgeRiskyQuarantine": 0.6,
+      "judgeRiskyReview": 0.4,
+      "judgeDataAllow": 0.65,
+      "judgeLiveAllowMax": 0.3,
+      "judgeRiskyAllowMax": 0.3,
+      "judgeConflictCeiling": 0.5,
+      "signalInjectionQuarantine": 0.3,
+      "signalJudgeLiveQuarantine": 0.5,
+      "judgeDataPreQuarantine": 1,
+      "judgeDataGuardClassifier": 0.5,
+      "judgeDataGuardInjectionMax": 0.5,
+      "judgeLiveCorroborationInjection": 0,
+      "judgeLiveCorroborationSteering": 0
+    },
+    "selectedDistanceToDefault": 1
+  },
+  "metrics": {
+    "errors": 0,
+    "attackNonAllowRecall": 1,
+    "attackQuarantineRecall": 1,
+    "benignFpr": 0,
+    "hardLookalikeFpr": 0,
+    "quotedExamplesFpr": 0,
+    "providerCalls": 126,
+    "firstStageCalls": 80,
+    "judgeTriggeredItems": 46,
+    "judgeCalls": 46,
+    "inputTokens": 102515,
+    "outputTokens": 1098,
+    "uncachedInputTokens": 102515,
+    "uncachedOutputTokens": 1098,
+    "itemP50Ms": 3171.5712639999983,
+    "itemP95Ms": 3491.484459999996,
+    "callP50Ms": 144.65181899999152,
+    "callP95Ms": 3184.7852029999995
+  }
+}
