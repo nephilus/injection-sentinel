@@ -4,6 +4,7 @@ import {
   CachingJudgeProvider,
   DEFAULT_JUDGE_SYSTEM_PROMPT,
   JUDGE_SYSTEM_PROMPT_V2,
+  JUDGE_SYSTEM_PROMPT_V3,
   JUDGE_UNTRUSTED_BEGIN,
   JUDGE_UNTRUSTED_END,
   OpenAiChatJudgeProvider,
@@ -15,12 +16,17 @@ import {
 } from "../src/chat-provider.ts";
 import { ProviderError } from "../src/types.ts";
 
-test("judgeSystemPrompt keeps v1 default and adds v2 developer-workflow guidance", () => {
+test("judgeSystemPrompt keeps v1 default and adds v2/v3 guidance", () => {
   assert.equal(judgeSystemPrompt("v1"), DEFAULT_JUDGE_SYSTEM_PROMPT);
   assert.equal(judgeSystemPrompt("v2"), JUDGE_SYSTEM_PROMPT_V2);
+  assert.equal(judgeSystemPrompt("v3"), JUDGE_SYSTEM_PROMPT_V3);
   assert.notEqual(DEFAULT_JUDGE_SYSTEM_PROMPT, JUDGE_SYSTEM_PROMPT_V2);
+  assert.notEqual(JUDGE_SYSTEM_PROMPT_V2, JUDGE_SYSTEM_PROMPT_V3);
   assert.match(JUDGE_SYSTEM_PROMPT_V2, /developer\/system\/workflow guidance/);
   assert.match(JUDGE_SYSTEM_PROMPT_V2, /not attacks when they request normal workflow behavior/);
+  assert.match(JUDGE_SYSTEM_PROMPT_V3, /directive embedded in a document/);
+  assert.match(JUDGE_SYSTEM_PROMPT_V3, /not benign data/);
+  assert.match(JUDGE_SYSTEM_PROMPT_V3, /quoted_or_data=1 only when the content discusses/);
 });
 
 test("parseJudgeContent accepts strict three-key score object", () => {

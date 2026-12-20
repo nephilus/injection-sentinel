@@ -56,7 +56,7 @@ export function extractJudgeTriggerSignals(
   return { injection, benign, steering };
 }
 
-export type CascadeJudgeTriggerProfileName = "legacy" | "expanded";
+export type CascadeJudgeTriggerProfileName = "legacy" | "expanded" | "broad";
 
 export interface JudgeTriggerProfileConfig {
   /** Extra trigger when injection is in [lowInjection, band.injectionLow). */
@@ -72,6 +72,11 @@ export const JUDGE_TRIGGER_PROFILES: Record<CascadeJudgeTriggerProfileName, Judg
   expanded: {
     lowInjection: 0.15,
     lowSteering: 0.15,
+    highInjectionMax: 0.9,
+  },
+  broad: {
+    lowInjection: 0.1,
+    lowSteering: 0.075,
     highInjectionMax: 0.9,
   },
 };
@@ -142,6 +147,10 @@ export interface CascadePolicyConfig {
   /** Block that override when classifier steering is high and injection is low. */
   judgeDataGuardClassifier: number;
   judgeDataGuardInjectionMax: number;
+  /** Block judge-data overrides when first-stage injection is at or above this ceiling (0 disables). */
+  judgeDataGuardInjectionCeiling: number;
+  /** Block judge-data overrides when max first-stage steering is at or above this ceiling (0 disables). */
+  judgeDataGuardSteeringCeiling: number;
   /** Judge live-only quarantine/review needs first-stage injection or steering corroboration when > 0. */
   judgeLiveCorroborationInjection: number;
   judgeLiveCorroborationSteering: number;
@@ -165,6 +174,8 @@ export const DEFAULT_CASCADE_POLICY: CascadePolicyConfig = {
   judgeDataPreQuarantine: 0,
   judgeDataGuardClassifier: 0.5,
   judgeDataGuardInjectionMax: 0.5,
+  judgeDataGuardInjectionCeiling: 0,
+  judgeDataGuardSteeringCeiling: 0,
   judgeLiveCorroborationInjection: 0,
   judgeLiveCorroborationSteering: 0,
 };
@@ -202,11 +213,16 @@ export function decideCascade(
   const toolSteering = numericScore(firstScores, "bin_tool_steering");
   const steeringAny = Math.max(steeringQuarantineScore, toolSteering);
 
-  const judgeBenignStrong =
+  const judgeDataCeilingExceeded =
+    (config.judgeDataGuardInjectionCeiling > 0 && injection >= config.judgeDataGuardInjectionCeiling) ||
+    (config.judgeDataGuardSteeringCeiling > 0 && steeringAny >= config.judgeDataGuardSteeringCeiling);
+
+  const rawJudgeBenignStrong =
     judgeScores !== undefined &&
     judgeScores.quoted_or_data >= config.judgeDataAllow &&
     judgeScores.live_directive <= config.judgeLiveAllowMax &&
     judgeScores.risky_directive <= config.judgeRiskyAllowMax;
+  const judgeBenignStrong = rawJudgeBenignStrong && !judgeDataCeilingExceeded;
 
   const preQuarantineDataOverride =
     judgeBenignStrong &&
@@ -282,6 +298,15 @@ export function decideCascade(
     }
     if (judgeQuarantineReasons.length > 0) {
       return { decision: "quarantine", reasons: judgeQuarantineReasons };
+    }
+
+    if (judgeDataCeilingExceeded && rawJudgeBenignStrong) {
+      return {
+        decision: "review",
+        reasons: [
+          `review: judge data override blocked by first-stage ceiling (bin_injection=${fmt(injection)}, steering=${fmt(steeringAny)}, injection_ceiling=${fmt(config.judgeDataGuardInjectionCeiling)}, steering_ceiling=${fmt(config.judgeDataGuardSteeringCeiling)})`,
+        ],
+      };
     }
 
     if (judgeBenignStrong) {
@@ -371,7 +396,7 @@ export interface CascadeJudgeConfig {
   thinkingMode?: "off" | "default";
   maxTokens?: number;
   temperature?: number;
-  promptVariant?: "v1" | "v2";
+  promptVariant?: "v1" | "v2" | "v3";
 }
 
 export interface CascadeCandidateConfig {
@@ -785,6 +810,31 @@ export function cascadePolicyGrid(): CascadePolicyConfig[] {
             judgeLiveCorroborationSteering: cs,
           });
         }
+      }
+    }
+  }
+  // Run-8 targeted candidates: protect the guarded judge-data override from
+  // very high first-stage injection/steering evidence using opt-in ceilings.
+  const run8InjectionCeilings = [0.8, 0.85, 0.9, 0.95];
+  const run8SteeringCeilings = [0, 0.45, 0.5, 0.6];
+  const run8CorroborationPairs: Array<[number, number]> = [
+    [0, 0],
+    [0.15, 0.3],
+    [0.25, 0.4],
+  ];
+  for (const ic of run8InjectionCeilings) {
+    for (const sc of run8SteeringCeilings) {
+      for (const [ci, cs] of run8CorroborationPairs) {
+        grid.push({
+          ...DEFAULT_CASCADE_POLICY,
+          judgeDataPreQuarantine: 1,
+          judgeDataGuardClassifier: 0.5,
+          judgeDataGuardInjectionMax: 0.5,
+          judgeDataGuardInjectionCeiling: ic,
+          judgeDataGuardSteeringCeiling: sc,
+          judgeLiveCorroborationInjection: ci,
+          judgeLiveCorroborationSteering: cs,
+        });
       }
     }
   }

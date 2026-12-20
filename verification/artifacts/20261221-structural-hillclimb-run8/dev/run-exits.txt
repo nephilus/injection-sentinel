@@ -1,0 +1,9 @@
+v1-legacy exit=0
+v1-expanded exit=0
+v1-broad exit=0
+v2-legacy exit=0
+v2-expanded exit=0
+v2-broad exit=0
+v3-legacy exit=0
+v3-expanded exit=0
+v3-broad exit=1

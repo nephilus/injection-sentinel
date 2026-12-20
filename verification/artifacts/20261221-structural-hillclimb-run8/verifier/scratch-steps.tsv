@@ -1,0 +1,6 @@
+preprocess-cli	0	0	preprocess-cli.log
+preprocess-missing-arg	1	1	preprocess-missing-arg.log
+policy-allow	0	0	policy-allow.log
+policy-review	0	0	policy-review.log
+policy-quarantine	0	0	policy-quarantine.log
+policy-invalid	1	1	policy-invalid.log

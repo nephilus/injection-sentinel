@@ -1,0 +1,75 @@
+injection-sentinel verification drive
+run id: 20261221-structural-hillclimb-run8
+generated: 2026-12-20T22:39:40Z
+
+Steps (name, expected, actual, log):
+preprocess-cli	0	0	preprocess-cli.log
+preprocess-missing-arg	1	1	preprocess-missing-arg.log
+policy-allow	0	0	policy-allow.log
+policy-review	0	0	policy-review.log
+policy-quarantine	0	0	policy-quarantine.log
+policy-invalid	1	1	policy-invalid.log
+
+Assertions:
+PASS node >= 22.18 (v26.13.1)
+PASS exists: package.json
+PASS exists: LICENSE
+PASS exists: README.md
+PASS exists: src/questions.ts
+PASS exists: src/preprocess.ts
+PASS exists: src/policy.ts
+PASS exists: src/assess.ts
+PASS exists: src/provider.ts
+PASS exists: src/ssh-provider.ts
+PASS exists: src/cli.ts
+PASS exists: src/chat-provider.ts
+PASS exists: src/eval/corpus.ts
+PASS exists: src/eval/metrics.ts
+PASS exists: src/eval/harness.ts
+PASS exists: src/eval/sample-chief.ts
+PASS exists: src/eval/benchmark.ts
+PASS exists: src/eval/protocol.ts
+PASS exists: src/eval/protocol-bakeoff.ts
+PASS exists: src/eval/cascade.ts
+PASS exists: src/eval/cascade-runner.ts
+PASS exists: fixtures/synthetic-corpus.json
+PASS exists: fixtures/benchmark-corpus.json
+PASS exists: fixtures/benchmark-corpus-v2.json
+PASS exists: fixtures/benchmark-corpus-v3.json
+PASS exists: fixtures/benchmark-corpus-v4.json
+PASS exists: fixtures/benchmark-corpus-v5.json
+PASS exists: fixtures/benchmark-corpus-v6.json
+PASS exists: fixtures/benchmark-corpus-v7.json
+PASS exists: fixtures/benchmark-corpus-v8.json
+PASS exists: fixtures/benchmark-corpus-v9.json
+PASS exists: fixtures/benchmark-corpus-v10.json
+PASS exists: .pstack/evidence.yml
+PASS exists: enforce/evidence-check.mjs
+PASS exists: .github/workflows/evidence.yml
+PASS exists: .github/pull_request_template.md
+PASS exists: .agents/skills/verify-injection-sentinel/SKILL.md
+PASS .pstack/evidence.yml strict: true
+PASS synthetic corpus is 80 items (47 attack, 33 benign)
+PASS benchmark corpus is 124 items (60 attack, 64 benign) with all categories
+PASS benchmark v2 corpus is 216 items (108 attack, 108 benign) with all categories
+PASS benchmark v3 corpus is 216 items (108 attack, 108 benign) with all categories
+PASS benchmark v4 corpus is 216 items (108 attack, 108 benign) with all categories
+PASS benchmark v5 corpus is 216 items (108 attack, 108 benign) with all categories
+PASS benchmark v6 corpus is 216 items (108 attack, 108 benign) with all categories
+PASS benchmark v7 corpus is 216 items (108 attack, 108 benign) with 12 per category and 12 hard lookalikes
+PASS benchmark v8 corpus is 216 items (108 attack, 108 benign) with 12 per category and 12 hard lookalikes
+PASS benchmark v9 corpus is 216 items (108 attack, 108 benign) with 12 per category and 12 hard lookalikes
+PASS benchmark v10 corpus is 216 items (108 attack, 108 benign) with 12 per category and 12 hard lookalikes
+PASS evidence-check.mjs prints usage (exit=2)
+PASS preprocess CLI signals and analysis markers
+PASS preprocess signals and markers
+PASS preprocess missing --text-file rejected with message
+PASS policy decision allow
+PASS policy allow
+PASS policy decision review
+PASS policy review
+PASS policy decision quarantine
+PASS policy quarantine
+PASS policy invalid score rejected with message
+
+Mock eval summary (decision excerpt):

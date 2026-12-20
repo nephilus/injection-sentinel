@@ -41,12 +41,14 @@ Expected exit: 0.
   scores.
 - `cascade-selection.json` has a non-empty policy grid and a selected policy config, and dev
   selection refuses a fallback when no candidate passes all gates.
-- `--judge-prompt-variant` accepts `v1` (default) or `v2`; `--judge-trigger-profile` accepts
-  `legacy` (default) or `expanded` (low-signal and high-borderline judge trigger coverage).
-  The run-6 policy fields (`judgeDataPreQuarantine`, classifier guard thresholds, and
-  first-stage corroboration thresholds) default to legacy-off behavior when omitted or zero;
-  the run-7 targeted grid (calibrated corroboration thresholds plus guarded pre-quarantine)
-  brings the policy grid to 456 unique configs.
+- `--judge-prompt-variant` accepts `v1` (default), `v2`, or `v3`; `--judge-trigger-profile`
+  accepts `legacy` (default), `expanded` (low-signal and high-borderline judge trigger
+  coverage), or `broad` (run-8 wider low-signal coverage: lowInjection 0.10, lowSteering
+  0.075). The run-6 policy fields (`judgeDataPreQuarantine`, classifier guard thresholds,
+  and first-stage corroboration thresholds) and run-8 judge-data guard ceilings
+  (`judgeDataGuardInjectionCeiling`, `judgeDataGuardSteeringCeiling`) default to
+  legacy-off behavior when omitted or zero; the run-6/7/8 targeted grids bring the policy
+  grid to 504 unique configs.
 - `provider-errors.log` starts with `provider errors: 0`.
 
 ## Failure condition

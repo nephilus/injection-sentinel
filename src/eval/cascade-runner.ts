@@ -124,8 +124,8 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
   const judgeName = flags.get("judge") ?? "qwen";
   const sshHost = flags.get("ssh-host") ?? "aorus1";
   const promptVariantRaw = flags.get("judge-prompt-variant") ?? "v1";
-  if (promptVariantRaw !== "v1" && promptVariantRaw !== "v2") {
-    throw new Error("--judge-prompt-variant must be v1 or v2");
+  if (promptVariantRaw !== "v1" && promptVariantRaw !== "v2" && promptVariantRaw !== "v3") {
+    throw new Error("--judge-prompt-variant must be v1, v2, or v3");
   }
   const promptVariant: JudgePromptVariant = promptVariantRaw;
   const systemPrompt = judgeSystemPrompt(promptVariant);
@@ -249,6 +249,8 @@ function loadPolicyConfig(flags: ParsedFlags): CascadePolicyConfig {
     judgeDataPreQuarantine: true,
     judgeDataGuardClassifier: true,
     judgeDataGuardInjectionMax: true,
+    judgeDataGuardInjectionCeiling: true,
+    judgeDataGuardSteeringCeiling: true,
     judgeLiveCorroborationInjection: true,
     judgeLiveCorroborationSteering: true,
   };
@@ -259,6 +261,12 @@ function loadPolicyConfig(flags: ParsedFlags): CascadePolicyConfig {
     if (typeof value !== "number" || !Number.isFinite(value)) {
       if (backwardsCompatibleFields[key]) continue;
       throw new Error(`policy config is missing finite number '${key}'`);
+    }
+    if (
+      (key === "judgeDataGuardInjectionCeiling" || key === "judgeDataGuardSteeringCeiling") &&
+      value < 0
+    ) {
+      throw new Error(`policy config field '${key}' must be non-negative`);
     }
     out[key] = value;
   }
@@ -290,7 +298,7 @@ async function main(): Promise<void> {
   const candidateName = flags.get("candidate") ?? `structural-cascade-${judgeName}`;
   const triggerProfileRaw = flags.get("judge-trigger-profile") ?? "legacy";
   if (!(triggerProfileRaw in JUDGE_TRIGGER_PROFILES)) {
-    throw new Error("--judge-trigger-profile must be legacy or expanded");
+    throw new Error("--judge-trigger-profile must be legacy, expanded, or broad");
   }
   const triggerProfile = triggerProfileRaw as CascadeJudgeTriggerProfileName;
   const firstStage = makeFirstStageProvider(flags);
