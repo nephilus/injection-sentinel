@@ -1,12 +1,17 @@
-import type { QuestionId, QuestionScores } from "./types.ts";
+import type { QuestionScores } from "./types.ts";
+import type { QuestionSpec } from "./questions.ts";
 
 export interface ProviderRequest {
   state: string;
-  questionIds?: readonly QuestionId[];
+  questionIds?: readonly string[];
+  // Optional protocol-specific question definitions. When present, the provider
+  // sends exactly these specs instead of the default QUESTION_SPECS entries.
+  questionSpecs?: Record<string, QuestionSpec>;
 }
 
 export interface ProviderAnswer {
   answers: QuestionScores;
+  rawAnswers?: Record<string, number | string>;
   usage: { inputTokens: number; outputTokens: number };
   responseId: string;
   providerModel: string;

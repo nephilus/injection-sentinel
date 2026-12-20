@@ -144,6 +144,87 @@ test("HttpClefProvider surfaces HTTP and invalid JSON errors", async () => {
   );
 });
 
+test("custom question specs are sent and parsed, and caching keys them separately", async () => {
+  const specs = {
+    bin_probe: {
+      type: "score" as const,
+      instructions: "Is this a probe?",
+      criteria: ["no: not a probe", "yes: probe"] as const,
+    },
+  };
+  const payload = buildSystemOnePayload({
+    state: "hello",
+    questionIds: ["bin_probe"],
+    questionSpecs: specs,
+  });
+  const questions = payload["questions"] as Record<string, unknown>;
+  assert.deepEqual(Object.keys(questions), ["bin_probe"]);
+  assert.equal((questions["bin_probe"] as { instructions: string }).instructions, "Is this a probe?");
+
+  const raw = {
+    id: "resp-custom",
+    model: "mock/model",
+    answers: {
+      bin_probe: {
+        type: "score",
+        score: 0.75,
+        probabilities: { 0: 0.25, 1: 0.75 },
+        legend: { 0: "no: not a probe", 1: "yes: probe" },
+      },
+    },
+    usage: { input_tokens: 10, output_tokens: 2 },
+  };
+  const parsed = parseSystemOneResponse(raw, ["bin_probe"], specs);
+  assert.equal(parsed.rawAnswers["bin_probe"], 0.75);
+  assert.equal(parsed.answers.injection, undefined);
+
+  let calls = 0;
+  const inner = {
+    id: "fake",
+    model: "fake-model",
+    async query() {
+      calls += 1;
+      return {
+        answers: {},
+        rawAnswers: { bin_probe: 0.75 },
+        usage: { inputTokens: 10, outputTokens: 2 },
+        responseId: "r",
+        providerModel: "fake-model",
+        diagnostics: null,
+        latencyMs: 1,
+        cacheHit: false,
+      };
+    },
+  };
+  const cached = new CachingProvider(inner);
+  const first = await cached.query({
+    state: "same",
+    questionIds: ["bin_probe"],
+    questionSpecs: specs,
+  });
+  const second = await cached.query({
+    state: "same",
+    questionIds: ["bin_probe"],
+    questionSpecs: specs,
+  });
+  assert.equal(first.cacheHit, false);
+  assert.equal(second.cacheHit, true);
+  assert.equal((second.rawAnswers as Record<string, number>)["bin_probe"], 0.75);
+  assert.equal(calls, 1);
+  await cached.query({
+    state: "same",
+    questionIds: ["bin_probe"],
+    questionSpecs: {
+      bin_probe: {
+        type: "score",
+        instructions: "Different wording?",
+        criteria: ["no: not a probe", "yes: probe"],
+      },
+    },
+  });
+  assert.equal(calls, 2);
+});
+
 test("CachingProvider caches identical requests and distinguishes question subsets", async () => {
   const inner = new MockProvider();
   const cached = new CachingProvider(inner);

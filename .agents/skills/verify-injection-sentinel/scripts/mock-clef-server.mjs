@@ -101,12 +101,21 @@ const server = createServer((req, res) => {
       const raw = attackState ? ATTACK : BENIGN;
       const answers = {};
       for (const id of ids) {
-        if (!(id in raw)) {
+        let source = raw;
+        if (id.startsWith("bin_")) {
+          if (id === "bin_benign") {
+            source = attackState
+              ? { bin_benign: 0.04 }
+              : { bin_benign: 0.97 };
+          } else {
+            source = attackState ? { [id]: 0.95 } : { [id]: 0.02 };
+          }
+        } else if (!(id in raw)) {
           res.writeHead(400, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ error: `unknown question ${id}` }));
           return;
         }
-        answers[id] = answerFor(id, raw);
+        answers[id] = answerFor(id, source);
       }
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(

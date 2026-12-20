@@ -17,6 +17,10 @@ function readJson(path) {
   }
 }
 
+function hasCalibration(metrics) {
+  return Boolean(metrics.calibration && Object.keys(metrics.calibration).length > 0);
+}
+
 if (command === "corpus") {
   const raw = readJson(args[0]);
   assert.ok(Array.isArray(raw.items), "items must be an array");
@@ -70,6 +74,25 @@ if (command === "corpus") {
   const errors = readFileSync(errorsPath, "utf8");
   assert.match(errors, /^provider errors: 0/m, "benchmark provider-errors.log must report zero errors");
   console.log("PASS benchmark CLI summary, policy matrix, results, and errors");
+} else if (command === "protocol-bakeoff") {
+  const [summaryPath, resultsPath, errorsPath] = args;
+  const summary = readJson(summaryPath);
+  const protocols = summary.protocols ?? {};
+  for (const name of ["baseline-all-8", "score-only-6", "binary-batched", "binary-separate"]) {
+    assert.ok(protocols[name], `protocol ${name} must be present`);
+    const metrics = protocols[name].splits?.dev;
+    assert.ok(metrics, `protocol ${name} must report dev metrics`);
+    assert.equal(metrics.errors, 0, `protocol ${name} must have zero errors`);
+    assert.ok(hasCalibration(metrics), `protocol ${name} must report calibration`);
+  }
+  assert.equal(protocols["binary-separate"].splits.dev.tokens.providerCalls, 12, "binary-separate must make 6 calls per item");
+  assert.equal(protocols["binary-batched"].splits.dev.tokens.providerCalls, 2, "binary-batched must make 1 call per item");
+  const rows = readFileSync(resultsPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  assert.equal(rows.length, 8, "4 protocols x 2 mini corpus items = 8 result rows");
+  assert.ok(rows.some((row) => row.protocol === "binary-batched" && row.decision === "quarantine"));
+  const errors = readFileSync(errorsPath, "utf8");
+  assert.match(errors, /^provider errors: 0/m, "protocol-bakeoff provider-errors.log must report zero errors");
+  console.log("PASS protocol bake-off summary, protocols, results, and errors");
 } else if (command === "preprocess") {
   const result = readJson(args[0]);
   assert.equal(result.signals.unicodeNormalized, true, "unicodeNormalized must be true");
