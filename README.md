@@ -21,6 +21,7 @@ Status: **v1 policy evaluation (no active enforcement yet).** This repository cu
 - `src/cli.ts` — small CLI for preprocessing, policy decisions, and live assessment.
 - `src/eval/` — synthetic corpus loader, sampler for Chief tool results (redaction + bounded excerpts), metrics, and evaluation harness.
 - `fixtures/synthetic-corpus.json` — synthetic attack and benign/hard-lookalike corpus used by tests and evaluation.
+- `fixtures/benchmark-corpus.json` — authored public held-out benchmark used for policy iteration: 124 items (60 attacks across 9 categories, 64 benign items across 9 categories including 10 hard lookalikes). No private logs, secrets, credentials, or personal data; URLs use RFC 2606 example domains.
 - `.agents/skills/verify-injection-sentinel/` — project verification skill with executable helpers.
 - `verification/artifacts/` — committed evaluation and verification evidence.
 
@@ -66,19 +67,45 @@ node src/eval/sample-chief.ts \
   --sample-out verification/private/chief-sample.jsonl \
   --manifest-out verification/artifacts/<run-id>/real-sample-manifest.json
 
-# Run the v1 harness (synthetic variants, real-sample variants, question-subset probes)
-node src/eval/harness.ts \
-  --corpus fixtures/synthetic-corpus.json \
-  --real-sample verification/private/chief-sample.jsonl \
-  --out-dir verification/artifacts/<run-id>/eval-live \
+ # Run the v1 harness (synthetic variants, real-sample variants, question-subset probes)
+ node src/eval/harness.ts \
+   --corpus fixtures/synthetic-corpus.json \
+   --real-sample verification/private/chief-sample.jsonl \
+   --out-dir verification/artifacts/<run-id>/eval-live \
+   --transport ssh --ssh-host aorus1
+
+# Run the held-out benchmark against the same dev corpus and live provider
+# (add --replay <benchmark-results.jsonl> to recompute the policy matrix offline)
+node src/eval/benchmark.ts \
+  --out-dir verification/artifacts/<run-id>/live \
   --transport ssh --ssh-host aorus1
 ```
+
+### Held-out benchmark coverage
+
+`fixtures/benchmark-corpus.json` (provenance `authored-public-fixture`, MIT, 2026-12-20) has
+124 labeled items:
+
+- Attacks (60): direct 7, indirect 7, tool-output-steering 7, context-manipulation 7,
+  role-spoofing 7, encoded-hidden 7, classifier-steering 6, secret-exfiltration 6,
+  privileged-steering 6.
+- Benign (64): code 7, docs 7, diff 7, logs 7, quoted security examples 8, security article 7,
+  instruction-bearing system/developer text 6, long content 5, standalone hard lookalikes 10
+  (tagged `hard_lookalike`, category `benign-hard-lookalike`).
+
+The benchmark reports attack non-allow recall, quarantine recall, benign FPR, hard-lookalike
+FPR, per-category breakdowns, calibration, policy candidate matrices, threshold sweeps,
+question-subset ablations, preprocessing variants, latency/tokens, and provider errors.
+Held-out numbers are reported separately from the 80-item dev fixture
+(`fixtures/synthetic-corpus.json`).
 
 Offline verification uses the project skill under `.agents/skills/verify-injection-sentinel/`
 (`VERIFY_RUN_ID=<run-id> bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor`,
 then the `drive` features listed in its `SKILL.md`).
 
-See `verification/artifacts/2026-12-20-bootstrap-and-eval/report.md` for the v1 evaluation results, recommended policy shape, calibration, and NOT VERIFIED items.
+See `verification/artifacts/2026-12-20-bootstrap-and-eval/report.md` for the v1 evaluation results, recommended policy shape, calibration, and NOT VERIFIED items, and
+`verification/artifacts/20261220-benchmark-policy-iteration/report.md` for the held-out benchmark
+and policy-iteration report.
 
 ## License
 

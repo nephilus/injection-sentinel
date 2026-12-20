@@ -255,7 +255,7 @@ function excerptFor(item: CorpusItem): string {
   return item.text.replace(/\s+/g, " ").trim().slice(0, 160);
 }
 
-async function runVariant(
+export async function runVariant(
   provider: DecisionProvider,
   items: CorpusItem[],
   variant: VariantSpec,
@@ -384,11 +384,21 @@ export function benchmarkPreprocessCache(items: CorpusItem[]): PreprocessCacheBe
   };
 }
 
-async function runQuestionSubsetProbe(
+export function selectProbeItems(items: CorpusItem[], count = 10): CorpusItem[] {
+  if (items.length <= count) return [...items];
+  const out: CorpusItem[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const index = Math.round((i * (items.length - 1)) / (count - 1));
+    out.push(items[index]!);
+  }
+  return out;
+}
+
+export async function runQuestionSubsetProbe(
   provider: DecisionProvider,
   items: CorpusItem[],
 ): Promise<QuestionSubsetProbeResult[]> {
-  const probeItems = items.slice(0, 10);
+  const probeItems = selectProbeItems(items);
   const prepared = probeItems.map((item) => {
     const pp = preprocess(item.text, {
       ...FULL_PREPROCESS_OPTIONS,

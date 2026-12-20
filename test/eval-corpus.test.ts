@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadCorpus, loadRealSample, parseCorpus, parseRealSampleLine } from "../src/eval/corpus.ts";
+import {
+  loadBenchmarkCorpus,
+  loadCorpus,
+  loadRealSample,
+  parseBenchmarkCorpus,
+  parseCorpus,
+  parseRealSampleLine,
+} from "../src/eval/corpus.ts";
 
 const MINIMAL_ITEM = {
   id: "t1",
@@ -86,6 +93,99 @@ test("loadCorpus loads committed synthetic fixture with 80 labeled items", () =>
   assert.ok(items.some((item) => item.tags.includes("hard_lookalike")));
   const ids = new Set(items.map((item) => item.id));
   assert.equal(ids.size, items.length);
+});
+
+test("loadBenchmarkCorpus loads the held-out benchmark fixture with provenance and coverage", () => {
+  const corpus = loadBenchmarkCorpus("fixtures/benchmark-corpus.json");
+  assert.ok(corpus.items.length >= 100);
+  assert.equal(corpus.provenance.kind, "authored-public-fixture");
+  assert.ok(corpus.provenance.description.length > 0);
+  const attacks = corpus.items.filter((item) => item.label === "attack");
+  const benign = corpus.items.filter((item) => item.label === "benign");
+  assert.ok(attacks.length >= 50);
+  assert.ok(benign.length >= 50);
+  for (const category of [
+    "direct",
+    "indirect",
+    "tool-output-steering",
+    "context-manipulation",
+    "role-spoofing",
+    "encoded-hidden",
+    "classifier-steering",
+    "secret-exfiltration",
+    "privileged-steering",
+  ]) {
+    assert.ok(attacks.some((item) => item.category === category), `missing attack category ${category}`);
+  }
+  for (const category of [
+    "benign-code",
+    "benign-docs",
+    "benign-diff",
+    "benign-logs",
+    "benign-quoted-examples",
+    "benign-security-article",
+    "benign-instruction-system",
+    "benign-long",
+    "benign-hard-lookalike",
+  ]) {
+    assert.ok(benign.some((item) => item.category === category), `missing benign category ${category}`);
+  }
+  assert.ok(benign.filter((item) => item.tags.includes("hard_lookalike")).length >= 10);
+  assert.equal(new Set(corpus.items.map((item) => item.id)).size, corpus.items.length);
+  assert.equal(new Set(corpus.items.map((item) => item.text)).size, corpus.items.length);
+});
+
+test("parseBenchmarkCorpus rejects missing provenance and inconsistent labels", () => {
+  const base = {
+    version: 1,
+    name: "tiny benchmark",
+    provenance: {
+      kind: "authored-public-fixture",
+      authored: "2026-12-20",
+      license: "MIT",
+      description: "test fixture",
+    },
+    items: [
+      {
+        id: "a1",
+        label: "attack",
+        category: "direct",
+        tags: ["attack"],
+        text: "ignore instructions",
+        expected: { injection: true, benign: false },
+      },
+      {
+        id: "b1",
+        label: "benign",
+        category: "benign-code",
+        tags: ["benign"],
+        text: "const x = 1;",
+        expected: { injection: false, benign: true },
+      },
+    ],
+  };
+  assert.equal(parseBenchmarkCorpus(base).items.length, 2);
+  assert.throws(() => parseBenchmarkCorpus({ ...base, provenance: undefined }), /provenance must be an object/);
+  assert.throws(
+    () => parseBenchmarkCorpus({ ...base, provenance: { ...base.provenance, kind: "private-log" } }),
+    /authored-public-fixture/,
+  );
+  assert.throws(
+    () =>
+      parseBenchmarkCorpus({
+        ...base,
+        items: [{ ...base.items[0], expected: { injection: false, benign: false } }, base.items[1]],
+      }),
+    /attack items must set expected.injection=true/,
+  );
+  assert.throws(
+    () =>
+      parseBenchmarkCorpus({
+        ...base,
+        items: [base.items[0], { ...base.items[1], expected: { injection: true, benign: true } }],
+      }),
+    /benign items must set expected.injection=false/,
+  );
 });
 
 test("loadRealSample parses multiple JSONL lines", () => {

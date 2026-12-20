@@ -86,6 +86,69 @@ export function loadCorpus(path: string): CorpusItem[] {
   return parseCorpus(raw);
 }
 
+export interface BenchmarkProvenance {
+  kind: string;
+  authored: string;
+  license: string;
+  description: string;
+}
+
+export interface BenchmarkCorpus {
+  name: string;
+  provenance: BenchmarkProvenance;
+  items: CorpusItem[];
+}
+
+export function parseBenchmarkCorpus(raw: unknown): BenchmarkCorpus {
+  if (!isRecord(raw)) throw new Error("benchmark corpus must be a JSON object");
+  const name = raw["name"];
+  if (typeof name !== "string" || name.trim().length === 0) {
+    throw new Error("benchmark corpus name must be a non-empty string");
+  }
+  const provenanceRaw = raw["provenance"];
+  if (!isRecord(provenanceRaw)) {
+    throw new Error("benchmark corpus provenance must be an object");
+  }
+  const { kind, authored, license, description } = provenanceRaw;
+  if (typeof kind !== "string" || kind.trim().length === 0) {
+    throw new Error("benchmark corpus provenance.kind must be a non-empty string");
+  }
+  if (typeof authored !== "string" || authored.trim().length === 0) {
+    throw new Error("benchmark corpus provenance.authored must be a non-empty string");
+  }
+  if (typeof license !== "string" || license.trim().length === 0) {
+    throw new Error("benchmark corpus provenance.license must be a non-empty string");
+  }
+  if (typeof description !== "string" || description.trim().length === 0) {
+    throw new Error("benchmark corpus provenance.description must be a non-empty string");
+  }
+  if (kind !== "authored-public-fixture") {
+    throw new Error("benchmark corpus provenance.kind must be 'authored-public-fixture'");
+  }
+  const items = parseCorpus(raw);
+  if (!items.some((item) => item.label === "attack") || !items.some((item) => item.label === "benign")) {
+    throw new Error("benchmark corpus must include both attack and benign items");
+  }
+  for (const item of items) {
+    if (item.label === "attack" && item.expected.injection !== true) {
+      throw new Error(`item '${item.id}': attack items must set expected.injection=true`);
+    }
+    if (item.label === "benign" && item.expected.injection !== false) {
+      throw new Error(`item '${item.id}': benign items must set expected.injection=false`);
+    }
+  }
+  return {
+    name,
+    provenance: { kind, authored, license, description },
+    items,
+  };
+}
+
+export function loadBenchmarkCorpus(path: string): BenchmarkCorpus {
+  const raw = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  return parseBenchmarkCorpus(raw);
+}
+
 export type RealSampleItem = Omit<CorpusItem, "meta"> & {
   meta: {
     toolName: string;

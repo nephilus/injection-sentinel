@@ -33,6 +33,8 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
 - Core files, fixture, pstack evidence files, and PR template exist.
 - `.pstack/evidence.yml` has `strict: true`.
 - `fixtures/synthetic-corpus.json` parses with 80 items: 47 attacks and 33 benign items.
+- `fixtures/benchmark-corpus.json` parses with 124 items: 60 attacks and 64 benign items with
+  all nine attack categories and public fixture provenance.
 - `node enforce/evidence-check.mjs --help` prints usage text (the checker exits 2; doctor
   asserts the usage text, not exit 0).
 - Scratch base is under `/var/tmp` or a temp directory, never the repo.
@@ -63,6 +65,7 @@ export VERIFY_RUN_ID=2026-12-20-bootstrap-and-eval
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive preprocess
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive policy
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive mock-eval
+bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive benchmark
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive visual-proof
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive evidence-check
 ```
@@ -86,7 +89,10 @@ Proof artifacts live under `verification/artifacts/<RUN_ID>/verify/` in this rep
   rejection.
 - `assess-*.log` — real CLI assessments over the localhost mock Clef server.
 - `mock-eval/` — real eval harness outputs (`eval-summary.json`, `eval-results.jsonl`,
-  `provider-errors.log`) for a two-item mini corpus against the mock server.
+   `provider-errors.log`) for a two-item mini corpus against the mock server.
+- `benchmark-mock/` — real benchmark CLI outputs (`benchmark-summary.json`,
+  `benchmark-results.jsonl`, `provider-errors.log`) for the held-out benchmark against the
+  localhost mock server, including the policy matrix, threshold sweep, and subset ablations.
 - `evidence-check.log` and `diff-check.log` — commit evidence and whitespace checks.
 - `visual-proof/verify-drive.png` — rendered terminal capture of the verification summary,
   created with pstack's `capture-proof terminal`.
@@ -117,7 +123,7 @@ It never removes evidence under `verification/artifacts/` and never kills proces
 All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
 
 - `verify.sh` — the verification driver. Commands: `doctor`,
-  `drive preprocess|policy|mock-eval|evidence-check|visual-proof`, and `cleanup`. It requires
+  `drive preprocess|policy|mock-eval|benchmark|evidence-check|visual-proof`, and `cleanup`. It requires
   `VERIFY_RUN_ID` matching `^[A-Za-z0-9._-]+$`, creates scratch space at
   `${TMPDIR:-/var/tmp}/verify-injection-sentinel-<RUN_ID>`, and writes per-step logs,
   `steps.tsv`, and `assertions.log` under `verification/artifacts/<RUN_ID>/verify/`. Invoke it
@@ -125,7 +131,9 @@ All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
 - `checks.mjs` — assertion helper invoked by the driver. Subcommands: `corpus` (fixture
   shape and counts), `preprocess` (CLI JSON signals and markers), `policy` (decision match),
   `assess` (decision over the mock provider), `harness` (mock-eval summary/results/provider
-  error checks), and `png` (magic bytes and non-empty file). Exits 1 on mismatch.
+  error checks), `benchmark-fixture` (held-out benchmark fixture coverage), `benchmark`
+  (benchmark CLI summary/policy matrix/results/provider errors), and `png` (magic bytes and
+  non-empty file). Exits 1 on mismatch.
 - `mock-clef-server.mjs` — localhost-only mock Clef `POST /v1/systemone` server. Binds
   `127.0.0.1:0`, writes the chosen port to `--port-file` and a ready marker to
   `--ready-file`. Used by `drive mock-eval`; killed by the driver.

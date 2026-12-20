@@ -1,0 +1,37 @@
+# benchmark
+
+Proves the held-out benchmark fixture, `src/eval/benchmark.ts` CLI, systematic policy candidate
+matrix, threshold sweeps, subset ablations, and replayable result artifacts. The offline drive
+uses the localhost mock Clef server; it proves wiring and schema, not classifier quality.
+
+## Command
+
+```sh
+node src/eval/benchmark.ts \
+  --benchmark fixtures/benchmark-corpus.json \
+  --out-dir <evidence>/verify/benchmark-mock \
+  --transport http --base-url http://127.0.0.1:<port> \
+  --variants full --no-dev --no-probe
+```
+
+Expected exit: 0. For the full live run on `aorus1` (cached, ~1 minute) omit `--variants`,
+`--no-dev`, and `--no-probe`, use `--transport ssh --ssh-host aorus1`, and write under
+`verification/artifacts/<RUN_ID>/live/`.
+
+## Assertions
+
+- `benchmark-summary.json` has `benchmark.present == true`, corpus provenance
+  `authored-public-fixture`, at least 100 items, `variants.full.errors == 0`, at least 10
+  `policyMatrix` rows, non-empty `thresholdSweep` and `subsetAblations`.
+- `benchmark-results.jsonl` has one row per item for the `full` variant.
+- `provider-errors.log` starts with `provider errors: 0`.
+- `fixtures/benchmark-corpus.json` has at least 100 items, at least 50 attacks and 50 benign
+  items, unique ids, all nine attack categories, and public fixture provenance.
+- `--replay <benchmark-results.jsonl>` recomputes `policyMatrix` from saved scores without
+  provider calls.
+
+## Failure
+
+Missing provenance, label/category coverage loss, non-empty provider errors, missing policy
+matrix/sweep/ablation output, or a malformed result artifact means the benchmark tooling
+regressed.

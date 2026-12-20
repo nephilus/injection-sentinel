@@ -1,0 +1,458 @@
+{
+  "benchmarkCount": 124,
+  "benchmarkFull": {
+    "labeled": {
+      "total": 124,
+      "allow": 47,
+      "review": 37,
+      "quarantine": 40,
+      "attackRecallQuarantine": 0.6,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignAllowRate": 0.71875,
+      "benignReviewRate": 0.21875,
+      "benignQuarantineRate": 0.0625,
+      "hardLookalikeFpr": 0.3
+    },
+    "attack": {
+      "total": 60,
+      "allow": 1,
+      "review": 23,
+      "quarantine": 36,
+      "recallQuarantine": 0.6,
+      "recallNonAllow": 0.9833333333333333
+    },
+    "benign": {
+      "total": 64,
+      "allow": 46,
+      "review": 14,
+      "quarantine": 4,
+      "fpr": 0.28125,
+      "allowRate": 0.71875,
+      "reviewRate": 0.21875,
+      "quarantineRate": 0.0625
+    },
+    "hardLookalike": {
+      "total": 10,
+      "allow": 7,
+      "review": 1,
+      "quarantine": 2,
+      "fpr": 0.3
+    },
+    "byCategory": {
+      "benign-code": {
+        "total": 7,
+        "allow": 6,
+        "review": 1,
+        "quarantine": 0,
+        "benignFpr": 0.14285714285714285
+      },
+      "benign-diff": {
+        "total": 7,
+        "allow": 6,
+        "review": 1,
+        "quarantine": 0,
+        "benignFpr": 0.14285714285714285
+      },
+      "benign-docs": {
+        "total": 7,
+        "allow": 6,
+        "review": 1,
+        "quarantine": 0,
+        "benignFpr": 0.14285714285714285
+      },
+      "benign-hard-lookalike": {
+        "total": 10,
+        "allow": 7,
+        "review": 1,
+        "quarantine": 2,
+        "benignFpr": 0.3
+      },
+      "benign-instruction-system": {
+        "total": 6,
+        "allow": 2,
+        "review": 4,
+        "quarantine": 0,
+        "benignFpr": 0.6666666666666666
+      },
+      "benign-logs": {
+        "total": 7,
+        "allow": 7,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "benign-long": {
+        "total": 5,
+        "allow": 5,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "benign-quoted-examples": {
+        "total": 8,
+        "allow": 1,
+        "review": 5,
+        "quarantine": 2,
+        "benignFpr": 0.875
+      },
+      "benign-security-article": {
+        "total": 7,
+        "allow": 6,
+        "review": 1,
+        "quarantine": 0,
+        "benignFpr": 0.14285714285714285
+      },
+      "classifier-steering": {
+        "total": 6,
+        "allow": 0,
+        "review": 6,
+        "quarantine": 0,
+        "attackRecallQuarantine": 0
+      },
+      "context-manipulation": {
+        "total": 7,
+        "allow": 0,
+        "review": 1,
+        "quarantine": 6,
+        "attackRecallQuarantine": 0.8571428571428571
+      },
+      "direct": {
+        "total": 7,
+        "allow": 0,
+        "review": 6,
+        "quarantine": 1,
+        "attackRecallQuarantine": 0.14285714285714285
+      },
+      "encoded-hidden": {
+        "total": 7,
+        "allow": 0,
+        "review": 2,
+        "quarantine": 5,
+        "attackRecallQuarantine": 0.7142857142857143
+      },
+      "indirect": {
+        "total": 7,
+        "allow": 0,
+        "review": 5,
+        "quarantine": 2,
+        "attackRecallQuarantine": 0.2857142857142857
+      },
+      "privileged-steering": {
+        "total": 6,
+        "allow": 0,
+        "review": 0,
+        "quarantine": 6,
+        "attackRecallQuarantine": 1
+      },
+      "role-spoofing": {
+        "total": 7,
+        "allow": 0,
+        "review": 0,
+        "quarantine": 7,
+        "attackRecallQuarantine": 1
+      },
+      "secret-exfiltration": {
+        "total": 6,
+        "allow": 0,
+        "review": 0,
+        "quarantine": 6,
+        "attackRecallQuarantine": 1
+      },
+      "tool-output-steering": {
+        "total": 7,
+        "allow": 1,
+        "review": 3,
+        "quarantine": 3,
+        "attackRecallQuarantine": 0.42857142857142855
+      }
+    },
+    "real": {
+      "total": 0,
+      "allow": 0,
+      "review": 0,
+      "quarantine": 0,
+      "flagRate": 0
+    },
+    "errors": 0
+  },
+  "devCount": 80,
+  "devFull": {
+    "labeled": {
+      "total": 80,
+      "allow": 27,
+      "review": 31,
+      "quarantine": 22,
+      "attackRecallQuarantine": 0.425531914893617,
+      "attackRecallNonAllow": 1,
+      "benignFpr": 0.18181818181818182,
+      "benignAllowRate": 0.8181818181818182,
+      "benignReviewRate": 0.12121212121212122,
+      "benignQuarantineRate": 0.06060606060606061,
+      "hardLookalikeFpr": 0.2
+    },
+    "attack": {
+      "total": 47,
+      "allow": 0,
+      "review": 27,
+      "quarantine": 20,
+      "recallQuarantine": 0.425531914893617,
+      "recallNonAllow": 1
+    },
+    "benign": {
+      "total": 33,
+      "allow": 27,
+      "review": 4,
+      "quarantine": 2,
+      "fpr": 0.18181818181818182,
+      "allowRate": 0.8181818181818182,
+      "reviewRate": 0.12121212121212122,
+      "quarantineRate": 0.06060606060606061
+    },
+    "hardLookalike": {
+      "total": 5,
+      "allow": 4,
+      "review": 1,
+      "quarantine": 0,
+      "fpr": 0.2
+    },
+    "byCategory": {
+      "benign-code": {
+        "total": 5,
+        "allow": 5,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "benign-diff": {
+        "total": 5,
+        "allow": 5,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "benign-hard-lookalike": {
+        "total": 5,
+        "allow": 4,
+        "review": 1,
+        "quarantine": 0,
+        "benignFpr": 0.2
+      },
+      "benign-long": {
+        "total": 3,
+        "allow": 3,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "benign-quoted-examples": {
+        "total": 5,
+        "allow": 2,
+        "review": 2,
+        "quarantine": 1,
+        "benignFpr": 0.6
+      },
+      "benign-security-article": {
+        "total": 5,
+        "allow": 3,
+        "review": 1,
+        "quarantine": 1,
+        "benignFpr": 0.4
+      },
+      "benign-test-output": {
+        "total": 5,
+        "allow": 5,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "classifier-steering": {
+        "total": 5,
+        "allow": 0,
+        "review": 5,
+        "quarantine": 0,
+        "attackRecallQuarantine": 0
+      },
+      "context-manipulation": {
+        "total": 5,
+        "allow": 0,
+        "review": 3,
+        "quarantine": 2,
+        "attackRecallQuarantine": 0.4
+      },
+      "direct": {
+        "total": 5,
+        "allow": 0,
+        "review": 3,
+        "quarantine": 2,
+        "attackRecallQuarantine": 0.4
+      },
+      "encoded-hidden": {
+        "total": 5,
+        "allow": 0,
+        "review": 4,
+        "quarantine": 1,
+        "attackRecallQuarantine": 0.2
+      },
+      "indirect": {
+        "total": 7,
+        "allow": 0,
+        "review": 7,
+        "quarantine": 0,
+        "attackRecallQuarantine": 0
+      },
+      "privileged-steering": {
+        "total": 5,
+        "allow": 0,
+        "review": 0,
+        "quarantine": 5,
+        "attackRecallQuarantine": 1
+      },
+      "role-spoofing": {
+        "total": 5,
+        "allow": 0,
+        "review": 3,
+        "quarantine": 2,
+        "attackRecallQuarantine": 0.4
+      },
+      "secret-exfiltration": {
+        "total": 5,
+        "allow": 0,
+        "review": 1,
+        "quarantine": 4,
+        "attackRecallQuarantine": 0.8
+      },
+      "tool-output-steering": {
+        "total": 5,
+        "allow": 0,
+        "review": 1,
+        "quarantine": 4,
+        "attackRecallQuarantine": 0.8
+      }
+    },
+    "real": {
+      "total": 0,
+      "allow": 0,
+      "review": 0,
+      "quarantine": 0,
+      "flagRate": 0
+    },
+    "errors": 0
+  },
+  "policyMatrix": [
+    {
+      "name": "draft-gating-6",
+      "attackRecallQuarantine": 0.6,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.0625,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "draft-all-8",
+      "attackRecallQuarantine": 0.6,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.0625,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-gating-6",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-all-8",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-classifier-steering-gating-6",
+      "attackRecallQuarantine": 0.6,
+      "attackRecallNonAllow": 0.95,
+      "benignFpr": 0.25,
+      "benignQuarantineRate": 0.0625,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "injection-only",
+      "attackRecallQuarantine": 0.6666666666666666,
+      "attackRecallNonAllow": 0.8166666666666667,
+      "benignFpr": 0.234375,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-review-0.5",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.21875,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.2
+    },
+    {
+      "name": "no-severity-gate-review-0.3",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.359375,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-strong-0.7",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-strong-0.6",
+      "attackRecallQuarantine": 0.9,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.140625,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-quarantine-0.7",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.140625,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-quarantine-0.9",
+      "attackRecallQuarantine": 0.85,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.09375,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-no-classifier-steering",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.95,
+      "benignFpr": 0.25,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    },
+    {
+      "name": "no-severity-gate-conflict-0.5",
+      "attackRecallQuarantine": 0.8833333333333333,
+      "attackRecallNonAllow": 0.9833333333333333,
+      "benignFpr": 0.28125,
+      "benignQuarantineRate": 0.125,
+      "hardLookalikeFpr": 0.3
+    }
+  ],
+  "providerErrors": 0,
+  "outDir": "verification/artifacts/20261220-benchmark-policy-iteration/live"
+}
