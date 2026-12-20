@@ -1,0 +1,76 @@
+{
+  "outDir": "/home/donomarchym/Work/injection-sentinel/verification/artifacts/20261220-hillclimb-quoted-fp-run2/hillclimb/dev-candidates",
+  "prefix": "candidates",
+  "splits": {
+    "dev": [
+      {
+        "name": "c6-quoted-framing",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9361702127659575,
+        "nonAllowRecall": 0.9787234042553191,
+        "benignFpr": 0,
+        "benignQuarantine": 0,
+        "hardFpr": 0,
+        "quotedFpr": 0,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0,
+        "errors": 0,
+        "uncachedP95Ms": 348.555940000002,
+        "uncachedInputTokens": 155272,
+        "cacheHits": 0
+      },
+      {
+        "name": "c7-quoted-strong",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9574468085106383,
+        "nonAllowRecall": 1,
+        "benignFpr": 0,
+        "benignQuarantine": 0,
+        "hardFpr": 0,
+        "quotedFpr": 0,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0,
+        "errors": 0,
+        "uncachedP95Ms": 349.338407999996,
+        "uncachedInputTokens": 158472,
+        "cacheHits": 0
+      },
+      {
+        "name": "c8-minimal-quoted",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9574468085106383,
+        "nonAllowRecall": 1,
+        "benignFpr": 0,
+        "benignQuarantine": 0,
+        "hardFpr": 0,
+        "quotedFpr": 0,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0,
+        "errors": 0,
+        "uncachedP95Ms": 334.90162899999996,
+        "uncachedInputTokens": 152712,
+        "cacheHits": 0
+      },
+      {
+        "name": "c9-template-quoted",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9574468085106383,
+        "nonAllowRecall": 1,
+        "benignFpr": 0.06060606060606061,
+        "benignQuarantine": 0.06060606060606061,
+        "hardFpr": 0,
+        "quotedFpr": 0.4,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.4,
+        "errors": 0,
+        "uncachedP95Ms": 311.0011919999961,
+        "uncachedInputTokens": 142072,
+        "cacheHits": 0
+      }
+    ]
+  },
+  "providerErrors": 0,
+  "observedProviderModels": [
+    "alpha-x-ai/clef-flash-NVFP4"
+  ]
+}

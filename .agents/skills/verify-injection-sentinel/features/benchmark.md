@@ -31,6 +31,9 @@ Expected exit: 0. For the full live run on `aorus1` (cached, ~1 minute) omit `--
   at least 100 attacks and 100 benign, >=10 items in every attack and benign category, >=10
   `hard_lookalike` items, unique ids/texts, and MIT public fixture provenance; `doctor` runs
   `checks.mjs benchmark-fixture-v2` against it.
+- `fixtures/benchmark-corpus-v3.json` (run-2 frozen fresh held-out set) has the same shape
+  contract (216 items, 108 attacks, 108 benign, 12 per category, unique ids/texts, MIT
+  public provenance); `doctor` runs `checks.mjs benchmark-fixture-v3` against it.
 - `--replay <benchmark-results.jsonl>` recomputes `policyMatrix` from saved scores without
   provider calls.
 
