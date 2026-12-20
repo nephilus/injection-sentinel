@@ -1,0 +1,3 @@
+$ node .agents/skills/verify-injection-sentinel/scripts/checks.mjs png verification/artifacts/20261221-structural-hillclimb-run7/visual-proof/report-summary.png
+PASS PNG verification/artifacts/20261221-structural-hillclimb-run7/visual-proof/report-summary.png (136053 bytes)
+exit=0

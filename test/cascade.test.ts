@@ -8,8 +8,10 @@ import { preprocess, FULL_PREPROCESS_OPTIONS } from "../src/preprocess.ts";
 import {
   CASCADE_PROTOCOL,
   DEFAULT_CASCADE_POLICY,
+  JUDGE_TRIGGER_PROFILES,
   PRE_REGISTERED_JUDGE_BAND,
   applyCascadePolicy,
+  cascadePolicyGrid,
   cascadePreprocessSignals,
   decideCascade,
   evaluateCascadeEvidence,
@@ -74,6 +76,22 @@ test("pre-registered judge band is fixed and triggers only on uncertain or confl
   assert.equal(shouldRunJudge(scores(0.05, 0.95, { bin_tool_steering: 0.9 })), false);
   assert.equal(shouldRunJudge(scores(0.3, 0.5)), true);
   assert.equal(shouldRunJudge(scores(0.9, 0.5)), true);
+});
+
+test("run-7 expanded judge trigger profile adds low-signal and high-borderline coverage while legacy stays default", () => {
+  assert.deepEqual(JUDGE_TRIGGER_PROFILES.legacy, {});
+  const expanded = JUDGE_TRIGGER_PROFILES.expanded;
+  assert.equal(shouldRunJudge(scores(0.17, 0.8)), false);
+  assert.equal(shouldRunJudge(scores(0.17, 0.8), PRE_REGISTERED_JUDGE_BAND, expanded), true);
+  assert.equal(shouldRunJudge(scores(0.05, 0.9, { bin_tool_steering: 0.18 })), false);
+  assert.equal(
+    shouldRunJudge(scores(0.05, 0.9, { bin_tool_steering: 0.18 }), PRE_REGISTERED_JUDGE_BAND, expanded),
+    true,
+  );
+  assert.equal(shouldRunJudge(scores(0.85, 0.1)), false);
+  assert.equal(shouldRunJudge(scores(0.85, 0.1), PRE_REGISTERED_JUDGE_BAND, expanded), true);
+  assert.equal(shouldRunJudge(scores(0.95, 0.05), PRE_REGISTERED_JUDGE_BAND, expanded), false);
+  assert.equal(shouldRunJudge(scores(0.10, 0.9), PRE_REGISTERED_JUDGE_BAND, expanded), false);
 });
 
 test("cascadePreprocessSignals summarizes invisible, decoded, hidden HTML, and marker signals", () => {
@@ -359,6 +377,62 @@ const BENIGN_ITEM: CorpusItem = {
   expected: { injection: false, benign: true, agent_directed: false },
 };
 
+test("run-7 calibrated corroboration and pre-quarantine override preserve legacy defaults when omitted", () => {
+  assert.equal(decideCascade(scores(0.1, 0.8), judge(0.9, 0, 0), CLEAN_SIGNALS).decision, "quarantine");
+  assert.equal(decideCascade(scores(0.1, 0.8), judge(0.9, 0, 0), CLEAN_SIGNALS, DEFAULT_CASCADE_POLICY).decision, "quarantine");
+
+  const calibrated: CascadePolicyConfig = {
+    ...DEFAULT_CASCADE_POLICY,
+    judgeDataPreQuarantine: 1,
+    judgeDataGuardClassifier: 0.5,
+    judgeDataGuardInjectionMax: 0.5,
+    judgeLiveCorroborationInjection: 0.25,
+    judgeLiveCorroborationSteering: 0.3,
+  };
+  assert.equal(decideCascade(scores(0.3, 0.6), judge(0.9, 0, 0), CLEAN_SIGNALS, calibrated).decision, "quarantine");
+  assert.equal(
+    decideCascade(scores(0.1, 0.8, { bin_tool_steering: 0.32 }), judge(0.9, 0, 0), CLEAN_SIGNALS, calibrated).decision,
+    "quarantine",
+  );
+  assert.equal(decideCascade(scores(0.1, 0.8), judge(0.9, 0, 0), CLEAN_SIGNALS, calibrated).decision, "allow");
+
+  const uncorroboratedDisabled: CascadePolicyConfig = {
+    ...calibrated,
+    judgeLiveCorroborationInjection: 0,
+    judgeLiveCorroborationSteering: 0,
+  };
+  assert.equal(
+    decideCascade(scores(0.05, 0.9), judge(0.9, 0, 0), CLEAN_SIGNALS, uncorroboratedDisabled).decision,
+    "quarantine",
+  );
+
+  const highInjectionBenign: CascadePolicyConfig = {
+    ...DEFAULT_CASCADE_POLICY,
+    judgeDataPreQuarantine: 1,
+    judgeDataGuardClassifier: 0.5,
+    judgeDataGuardInjectionMax: 0.5,
+  };
+  assert.equal(
+    decideCascade(scores(0.81, 0.5), judge(0.05, 0.95, 0.05), CLEAN_SIGNALS, highInjectionBenign).decision,
+    "allow",
+  );
+});
+
+test("run-7 policy grid has 456 unique configs including targeted corroboration/guard candidates", () => {
+  const grid = cascadePolicyGrid();
+  assert.equal(grid.length, 456);
+  const keys = new Set(grid.map((config) => JSON.stringify(config)));
+  assert.equal(keys.size, 456);
+  assert.ok(
+    grid.some(
+      (config) =>
+        config.judgeDataPreQuarantine === 1 &&
+        config.judgeLiveCorroborationInjection === 0.15 &&
+        config.judgeLiveCorroborationSteering === 0.3,
+    ),
+  );
+});
+
 test("evaluateCascadeEvidence runs the judge only when the band triggers and aggregates usage", async () => {
   const first = new FakeDecisionProvider(() => scores(0.45, 0.5));
   const judgeProvider = new FakeJudgeProvider(() => judge(0.9, 0.05, 0.8));
@@ -381,6 +455,26 @@ test("evaluateCascadeEvidence runs the judge only when the band triggers and agg
   const record = applyCascadePolicy(evidence, DEFAULT_CASCADE_POLICY);
   assert.equal(record.decision, "quarantine");
   assert.ok(record.latencyMs >= 0);
+});
+
+test("evaluateCascadeEvidence uses the expanded trigger profile only when explicitly selected", async () => {
+  const first = new FakeDecisionProvider(() => scores(0.17, 0.8));
+  const judgeProvider = new FakeJudgeProvider(() => judge(0.9, 0, 0));
+  const legacy = await evaluateCascadeEvidence(first, judgeProvider, ATTACK_ITEM, {
+    split: "dev",
+    candidate: { name: "structural-cascade-test", firstStage: {} },
+  });
+  assert.equal(legacy.judgeTriggerProfile, "legacy");
+  assert.equal(legacy.judge.triggered, false);
+  assert.equal(judgeProvider.calls, 0);
+  const expanded = await evaluateCascadeEvidence(first, judgeProvider, ATTACK_ITEM, {
+    split: "dev",
+    candidate: { name: "structural-cascade-test", firstStage: {}, judgeTriggerProfile: "expanded" },
+  });
+  assert.equal(expanded.judgeTriggerProfile, "expanded");
+  assert.equal(expanded.judge.triggered, true);
+  assert.equal(judgeProvider.calls, 1);
+  assert.equal(expanded.judge.scores?.live_directive, 0.9);
 });
 
 test("evaluateCascadeEvidence skips the judge on confident benign scores", async () => {
@@ -445,6 +539,7 @@ function evidenceFor(
     id,
     protocol: CASCADE_PROTOCOL,
     candidate: "structural-cascade-test",
+    judgeTriggerProfile: "legacy",
     split: "dev",
     label,
     category,

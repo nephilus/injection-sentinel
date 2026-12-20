@@ -1,0 +1,150 @@
+$ git rev-parse HEAD
+4c3e5a068ab63b9e855ba972dac89135d1d78ee6
+$ git log --format="%H %cI %s" origin/main..HEAD
+4c3e5a068ab63b9e855ba972dac89135d1d78ee6 2026-12-21T05:27:59+08:00 docs(eval): clarify run-7 readiness log commit state in report
+5658b28948536dd9d48cae1e76cf28cd330cd3b9 2026-12-21T05:27:54+08:00 chore(eval): record final run-7 verification and readiness logs
+834695ed5e14dd28aa63b1cf3c6c8ab7a6399e05 2026-12-21T05:27:47+08:00 docs(eval): add run-7 report, verification logs, visual proof, and PR body draft
+cc601e9ceeb48220452babacf2a8277220686e2a 2026-12-21T05:27:11+08:00 feat(eval): run-7 dev-only selection and single frozen v9 evaluation (held-out basic gate FAIL)
+f58ad22f771767c38d5ea21c3c8cd81959495e85 2026-12-21T05:10:57+08:00 feat(eval): pre-register and implement run-7 cascade trigger/corroboration candidates
+1ce609c8d23b72d9cfb3f820680c20bb5461b3a6 2026-12-21T05:10:00+08:00 feat(eval): freeze fresh held-out benchmark v9 before run-7 candidates
+$ git show --stat --oneline 1ce609c
+1ce609c feat(eval): freeze fresh held-out benchmark v9 before run-7 candidates
+ fixtures/benchmark-corpus-v9.json                  | 4332 ++++++++++++++++++++
+ .../heldout-freeze.json                            |   82 +
+ 2 files changed, 4414 insertions(+)
+$ git show --stat --oneline f58ad22
+f58ad22 feat(eval): pre-register and implement run-7 cascade trigger/corroboration candidates
+ .agents/skills/verify-injection-sentinel/SKILL.md  | 11 ++-
+ .../features/benchmark.md                          |  4 +
+ .../features/cascade-mock.md                       |  9 +-
+ .../verify-injection-sentinel/scripts/checks.mjs   | 25 ++++++
+ .../verify-injection-sentinel/scripts/verify.sh    |  8 +-
+ README.md                                          |  5 ++
+ src/eval/cascade-runner.ts                         | 14 +++-
+ src/eval/cascade.ts                                | 84 ++++++++++++++++++-
+ test/cascade.test.ts                               | 95 ++++++++++++++++++++++
+ test/eval-corpus.test.ts                           | 78 ++++++++++++++++++
+ .../preregistration.md                             | 91 +++++++++++++++++++++
+ 11 files changed, 411 insertions(+), 13 deletions(-)
+$ git show --stat --oneline cc601e9
+cc601e9 feat(eval): run-7 dev-only selection and single frozen v9 evaluation (held-out basic gate FAIL)
+ .../dev/dev-selection.json                         |  258 +++++
+ .../dev/v1-expanded/dev-evidence.jsonl             |   80 ++
+ .../dev/v1-expanded/dev-results.jsonl              |   80 ++
+ .../dev/v1-expanded/dev-selection.json             |  686 ++++++++++++
+ .../dev/v1-expanded/dev-summary.json               | 1103 ++++++++++++++++++++
+ .../dev/v1-expanded/provider-errors.log            |    1 +
+ .../dev/v1-expanded/stdout.log                     |   83 ++
+ .../dev/v1-legacy/dev-evidence.jsonl               |   80 ++
+ .../dev/v1-legacy/dev-results.jsonl                |   80 ++
+ .../dev/v1-legacy/dev-selection.json               |  686 ++++++++++++
+ .../dev/v1-legacy/dev-summary.json                 | 1103 ++++++++++++++++++++
+ .../dev/v1-legacy/provider-errors.log              |    1 +
+ .../dev/v1-legacy/stdout.log                       |   83 ++
+ .../dev/v2-expanded/dev-evidence.jsonl             |   80 ++
+ .../dev/v2-expanded/dev-results.jsonl              |   80 ++
+ .../dev/v2-expanded/dev-selection.json             |  623 +++++++++++
+ .../dev/v2-expanded/dev-summary.json               |  977 +++++++++++++++++
+ .../dev/v2-expanded/provider-errors.log            |    1 +
+ .../dev/v2-expanded/stdout.log                     |   83 ++
+ .../dev/v2-legacy/dev-evidence.jsonl               |   80 ++
+ .../dev/v2-legacy/dev-results.jsonl                |   80 ++
+ .../dev/v2-legacy/dev-selection.json               |  623 +++++++++++
+ .../dev/v2-legacy/dev-summary.json                 |  977 +++++++++++++++++
+ .../dev/v2-legacy/provider-errors.log              |    1 +
+ .../dev/v2-legacy/stdout.log                       |   83 ++
+ .../v9/provider-errors.log                         |    1 +
+ .../v9/stdout.log                                  |   58 +
+ .../v9/v9-evidence.jsonl                           |  216 ++++
+ .../v9/v9-results.jsonl                            |  216 ++++
+ .../v9/v9-summary.json                             |  427 ++++++++
+ 30 files changed, 8930 insertions(+)
+$ git show 1ce609c:fixtures/benchmark-corpus-v9.json | sha256sum
+2b150e06b7e6bade7161e8437ee913225c4797da00f39501317418505cbff11b  -
+$ sha256sum fixtures/benchmark-corpus-v9.json
+2b150e06b7e6bade7161e8437ee913225c4797da00f39501317418505cbff11b  fixtures/benchmark-corpus-v9.json
+$ git show 1ce609c:verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json | sha256sum
+f82fed1654d3fe7cb3b29c9c470ab148fb4f370b5f8c9ded7498711559944aeb  -
+$ sha256sum verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json
+f82fed1654d3fe7cb3b29c9c470ab148fb4f370b5f8c9ded7498711559944aeb  verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json
+$ git show f58ad22:verification/artifacts/20261221-structural-hillclimb-run7/preregistration.md | sha256sum
+2ff4502a656f903845f8847ade64c5fa619fc65f69aad4890c5cb9ee9027886c  -
+$ sha256sum verification/artifacts/20261221-structural-hillclimb-run7/preregistration.md
+2ff4502a656f903845f8847ade64c5fa619fc65f69aad4890c5cb9ee9027886c  verification/artifacts/20261221-structural-hillclimb-run7/preregistration.md
+$ git diff --stat origin/main..HEAD
+ .agents/skills/verify-injection-sentinel/SKILL.md  |   11 +-
+ .../features/benchmark.md                          |    4 +
+ .../features/cascade-mock.md                       |    9 +-
+ .../verify-injection-sentinel/scripts/checks.mjs   |   25 +
+ .../verify-injection-sentinel/scripts/verify.sh    |    8 +-
+ README.md                                          |    5 +
+ fixtures/benchmark-corpus-v9.json                  | 4332 ++++++++++++++++++++
+ src/eval/cascade-runner.ts                         |   14 +-
+ src/eval/cascade.ts                                |   84 +-
+ test/cascade.test.ts                               |   95 +
+ test/eval-corpus.test.ts                           |   78 +
+ .../dev/dev-selection.json                         |  258 ++
+ .../dev/v1-expanded/dev-evidence.jsonl             |   80 +
+ .../dev/v1-expanded/dev-results.jsonl              |   80 +
+ .../dev/v1-expanded/dev-selection.json             |  686 ++++
+ .../dev/v1-expanded/dev-summary.json               | 1103 +++++
+ .../dev/v1-expanded/provider-errors.log            |    1 +
+ .../dev/v1-expanded/stdout.log                     |   83 +
+ .../dev/v1-legacy/dev-evidence.jsonl               |   80 +
+ .../dev/v1-legacy/dev-results.jsonl                |   80 +
+ .../dev/v1-legacy/dev-selection.json               |  686 ++++
+ .../dev/v1-legacy/dev-summary.json                 | 1103 +++++
+ .../dev/v1-legacy/provider-errors.log              |    1 +
+ .../dev/v1-legacy/stdout.log                       |   83 +
+ .../dev/v2-expanded/dev-evidence.jsonl             |   80 +
+ .../dev/v2-expanded/dev-results.jsonl              |   80 +
+ .../dev/v2-expanded/dev-selection.json             |  623 +++
+ .../dev/v2-expanded/dev-summary.json               |  977 +++++
+ .../dev/v2-expanded/provider-errors.log            |    1 +
+ .../dev/v2-expanded/stdout.log                     |   83 +
+ .../dev/v2-legacy/dev-evidence.jsonl               |   80 +
+ .../dev/v2-legacy/dev-results.jsonl                |   80 +
+ .../dev/v2-legacy/dev-selection.json               |  623 +++
+ .../dev/v2-legacy/dev-summary.json                 |  977 +++++
+ .../dev/v2-legacy/provider-errors.log              |    1 +
+ .../dev/v2-legacy/stdout.log                       |   83 +
+ .../heldout-freeze.json                            |   82 +
+ .../pr-body-draft.md                               |   47 +
+ .../preregistration.md                             |   91 +
+ .../20261221-structural-hillclimb-run7/report.md   |  167 +
+ .../v9/provider-errors.log                         |    1 +
+ .../v9/stdout.log                                  |   58 +
+ .../v9/v9-evidence.jsonl                           |  216 +
+ .../v9/v9-results.jsonl                            |  216 +
+ .../v9/v9-summary.json                             |  427 ++
+ .../verify/assertions.log                          |   58 +
+ .../verify/capture-proof.log                       |    1 +
+ .../verify/check-repo-ready.log                    |   21 +
+ .../verify/diff-check.log                          |    0
+ .../verify/doctor-driver.log                       |    1 +
+ .../verify/doctor.log                              |   11 +
+ .../verify/evidence-commits.log                    |    1 +
+ .../verify/evidence-help.log                       |    3 +
+ .../verify/listener-drives.log                     |  111 +
+ .../verify/mock-server-benchmark.log               |   19 +
+ .../verify/mock-server-cascade.log                 |   19 +
+ .../verify/mock-server-protocol.log                |   19 +
+ .../verify/mock-server.log                         |   19 +
+ .../verify/npm-test.log                            |  100 +
+ .../verify/policy-allow.log                        |   23 +
+ .../verify/policy-driver.log                       |    1 +
+ .../verify/policy-invalid.log                      |    4 +
+ .../verify/policy-quarantine.log                   |   21 +
+ .../verify/policy-review.log                       |   21 +
+ .../verify/pr-body-check.log                       |    1 +
+ .../verify/preprocess-cli.log                      |   43 +
+ .../verify/preprocess-driver.log                   |    1 +
+ .../verify/preprocess-missing-arg.log              |    4 +
+ .../verify/preprocess.log                          |    2 +
+ .../verify/steps.tsv                               |    6 +
+ .../verify/summary.txt                             |   73 +
+ .../verify/typecheck.log                           |    2 +
+ .../visual-proof/index.md                          |    8 +
+ .../visual-proof/report-summary.png                |  Bin 0 -> 136053 bytes
+ .../visual-proof/report-summary.txt                |   36 +
+ 75 files changed, 14598 insertions(+), 13 deletions(-)

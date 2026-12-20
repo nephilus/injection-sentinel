@@ -1,0 +1,64 @@
+PASS v9 sha256 equals freeze manifest
+PASS v9 sha256 equals expected 2b150e...
+PASS v9 bytes equal freeze
+PASS v9 216 items
+PASS v9 108 attack / 108 benign
+PASS v9 unique ids/texts
+PASS v9 12 per all 18 attack/benign categories
+PASS v9 12 hard lookalike
+PASS v9 provenance authored-public-fixture MIT
+PASS v9 zero exact id/text overlap with dev and v1-v8
+PASS preserved fixture hash unchanged: fixtures/synthetic-corpus.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v2.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v3.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v4.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v5.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v6.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v7.json
+PASS preserved fixture hash unchanged: fixtures/benchmark-corpus-v8.json
+PASS max cross jaccard matches manifest (0.667)
+PASS max intra jaccard matches manifest (0.421)
+PASS policy grid has 456 unique configs
+PASS policy grid composition 384 legacy + 8 run-6 + 64 run-7
+PASS new policy fields default legacy/off
+PASS dev v1-legacy selection reproduces passingConfigs=36
+PASS dev v1-legacy selected matches combined dev-selection.json
+PASS dev v1-legacy prompt=v1 trigger=legacy
+PASS dev v1-legacy evidence profile legacy
+PASS dev v1-legacy judge trigger logic matches profile
+PASS dev v1-expanded selection reproduces passingConfigs=36
+PASS dev v1-expanded selected matches combined dev-selection.json
+PASS dev v1-expanded prompt=v1 trigger=expanded
+PASS dev v1-expanded evidence profile expanded
+PASS dev v1-expanded judge trigger logic matches profile
+PASS dev v2-legacy selection reproduces passingConfigs=72
+PASS dev v2-legacy selected matches combined dev-selection.json
+PASS dev v2-legacy prompt=v2 trigger=legacy
+PASS dev v2-legacy evidence profile legacy
+PASS dev v2-legacy judge trigger logic matches profile
+PASS dev v2-expanded selection reproduces passingConfigs=72
+PASS dev v2-expanded selected matches combined dev-selection.json
+PASS dev v2-expanded prompt=v2 trigger=expanded
+PASS dev v2-expanded evidence profile expanded
+PASS dev v2-expanded judge trigger logic matches profile
+PASS dev recomputed decisions/reasons match all raw dev-results
+PASS combined dev selection v2-expanded with dev gates passed
+PASS all four dev runs have passing configs (no fallback)
+PASS v9 evidence/results 216 rows
+PASS v9 rows cover exact fixture ids
+PASS v9 rows use selected candidate v2-expanded
+PASS v9 policy equals dev-selected policy
+PASS v9 summary prompt v2 trigger expanded
+PASS v9 summary has no policy selection (heldout run)
+PASS re-applying dev-selected policy to v9 evidence reproduces all decisions/reasons
+PASS v9 output decisions only allow/review/quarantine
+PASS v9 recall 106/108 (98.15%), benign/hard/quoted FPR 0
+PASS v9 zero provider errors
+PASS v9 calls 335 = 216 first-stage + 119 judge
+PASS v9 tokens 262206 input / 2813 output
+PASS v9 judge triggers match expanded profile
+PASS v9 attack misses exactly the two reported ids
+PASS v9 summary metrics match raw recomputation
+PASS v9 summary usage matches raw recomputation
+OK independent recomputation complete

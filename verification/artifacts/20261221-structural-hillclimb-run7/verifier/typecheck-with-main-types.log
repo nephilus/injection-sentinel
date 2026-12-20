@@ -1,0 +1,3 @@
+$ env HOME=<temp> XDG_*=<temp> TMPDIR=<temp> npm run typecheck -- --typeRoots /home/donomarchym/Work/injection-sentinel/node_modules/@types
+npm notice run injection-sentinel@0.1.0 typecheck
+npm notice run tsc --noEmit --typeRoots /home/donomarchym/Work/injection-sentinel/node_modules/@types

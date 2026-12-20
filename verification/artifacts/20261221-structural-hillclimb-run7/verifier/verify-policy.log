@@ -1,0 +1,2 @@
+$ env HOME=<temp> XDG_*=<temp> TMPDIR=<temp> VERIFY_RUN_ID=20261221-structural-hillclimb-run7-verifier bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive policy
+POLICY PASS
