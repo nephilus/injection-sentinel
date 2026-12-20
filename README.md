@@ -23,6 +23,7 @@ Status: **v1 policy evaluation (no active enforcement yet).** This repository cu
 - `fixtures/synthetic-corpus.json` — synthetic attack and benign/hard-lookalike corpus used by tests and evaluation.
 - `fixtures/benchmark-corpus.json` — authored public held-out benchmark used for initial policy iteration: 124 items (60 attacks across 9 categories, 64 benign items across 9 categories including 10 hard lookalikes). No private logs, secrets, credentials, or personal data; URLs use RFC 2606 example domains.
 - `fixtures/benchmark-corpus-v2.json` — frozen fresh authored public held-out benchmark: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-tool-steering-v1/heldout-freeze.json`.
+- `fixtures/benchmark-corpus-v3.json` — frozen fresh authored public held-out benchmark for hillclimb run 2: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-quoted-fp-run2/heldout-freeze.json`.
 - `.agents/skills/verify-injection-sentinel/` — project verification skill with executable helpers.
 - `verification/artifacts/` — committed evaluation and verification evidence.
 
@@ -99,6 +100,11 @@ the frozen fresh final-gate held-out set with 216 labeled items: 108 attacks (12
 nine categories) and 108 benign items (12 in each of the nine categories, including 12
 `hard_lookalike` items). Its sha256 and freeze manifest are recorded in
 `verification/artifacts/20261220-hillclimb-tool-steering-v1/heldout-freeze.json`.
+
+`fixtures/benchmark-corpus-v3.json` (provenance `authored-public-fixture`, MIT, 2026-12-20) is
+the fresh frozen held-out set authored for hillclimb run 2 with the same 216-item shape. Its
+sha256 and freeze manifest are recorded in
+`verification/artifacts/20261220-hillclimb-quoted-fp-run2/heldout-freeze.json`.
 
 The benchmark reports attack non-allow recall, quarantine recall, benign FPR, hard-lookalike
 FPR, per-category breakdowns, calibration, policy candidate matrices, threshold sweeps,

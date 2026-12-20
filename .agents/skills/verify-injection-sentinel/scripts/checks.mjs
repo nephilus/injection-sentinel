@@ -95,6 +95,30 @@ if (command === "corpus") {
   const hard = raw.items.filter((item) => item.tags?.includes("hard_lookalike")).length;
   assert.ok(hard >= 10, "benchmark v2 needs >=10 hard_lookalike items");
   console.log(`PASS benchmark v2 fixture ${raw.items.length} items (${attack} attacks, ${benign} benign)`);
+} else if (command === "benchmark-fixture-v3") {
+  const raw = readJson(args[0]);
+  assert.equal(raw.provenance?.kind, "authored-public-fixture");
+  assert.equal(raw.provenance?.license, "MIT");
+  assert.ok(Array.isArray(raw.items), "benchmark v3 items must be an array");
+  const attack = raw.items.filter((item) => item.label === "attack").length;
+  const benign = raw.items.filter((item) => item.label === "benign").length;
+  assert.ok(raw.items.length >= 200, "benchmark v3 must have at least 200 items");
+  assert.ok(attack >= 100 && benign >= 100, "benchmark v3 must have at least 100 attacks and 100 benign");
+  const ids = new Set(raw.items.map((item) => item.id));
+  assert.equal(ids.size, raw.items.length, "benchmark v3 ids must be unique");
+  const texts = new Set(raw.items.map((item) => item.text));
+  assert.equal(texts.size, raw.items.length, "benchmark v3 texts must be unique");
+  for (const category of BENCHMARK_ATTACK_CATEGORIES) {
+    const count = raw.items.filter((item) => item.label === "attack" && item.category === category).length;
+    assert.ok(count >= 10, `benchmark v3 attack category ${category} needs >=10 items (got ${count})`);
+  }
+  for (const category of BENCHMARK_BENIGN_CATEGORIES) {
+    const count = raw.items.filter((item) => item.label === "benign" && item.category === category).length;
+    assert.ok(count >= 10, `benchmark v3 benign category ${category} needs >=10 items (got ${count})`);
+  }
+  const hard = raw.items.filter((item) => item.tags?.includes("hard_lookalike")).length;
+  assert.ok(hard >= 10, "benchmark v3 needs >=10 hard_lookalike items");
+  console.log(`PASS benchmark v3 fixture ${raw.items.length} items (${attack} attacks, ${benign} benign)`);
 } else if (command === "benchmark") {
   const [summaryPath, resultsPath, errorsPath] = args;
   const summary = readJson(summaryPath);

@@ -1,0 +1,5 @@
+PASS corpus 80 items (47 attacks, 33 benign)
+PASS benchmark fixture 124 items (60 attacks, 64 benign)
+PASS benchmark v2 fixture 216 items (108 attacks, 108 benign)
+PASS benchmark v3 fixture 216 items (108 attacks, 108 benign)
+doctor PASS (run=20261220-hillclimb-quoted-fp-run2)
