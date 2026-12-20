@@ -28,8 +28,8 @@ Additive opt-in evaluation/provider/cascade code, tests, fixture v7, verify-skil
 - command: `npm run typecheck` — PASS (exit 0).
 - command: `env VERIFY_RUN_ID=20261221-structural-cascade-qwen bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor` — PASS.
 - command: `env VERIFY_RUN_ID=20261221-structural-cascade-qwen bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive preprocess` — PASS; `drive policy` PASS; listener drives (`mock-eval`, `benchmark`, `protocol-bakeoff`, `cascade`) NOT VERIFIED (`EACCES` inside nono).
-- command: `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` — PASS after final commit.
-- command: `node enforce/evidence-check.mjs pr --repo . --body verification/artifacts/20261221-structural-cascade-qwen/pr-body.md` — draft expected to fail only on pending Independent verifier section; simulated filled-pass copy PASS.
+- command: `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` — PASS (`evidence OK` on work-unit commit `96e51d23f2f27b19353f8e502a3a05e0a9669896`; evidence-log follow-up commit on same branch).
+- command: `node enforce/evidence-check.mjs pr --repo . --body verification/artifacts/20261221-structural-cascade-qwen/pr-body.md` — draft exits 1 only on pending Independent verifier section; simulated filled-pass copy exits 0 (`evidence OK`, not a real verifier verdict).
 - command: `git diff --check origin/main...HEAD` — PASS.
 
 ## Visual proof

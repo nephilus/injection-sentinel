@@ -52,3 +52,5 @@ PASS policy review
 PASS policy decision quarantine
 PASS policy quarantine
 PASS policy invalid score rejected with message
+PASS commit evidence check passes (origin/main..HEAD strict)
+PASS git diff --check clean

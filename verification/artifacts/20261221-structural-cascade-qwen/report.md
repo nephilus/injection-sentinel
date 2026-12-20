@@ -2,6 +2,7 @@
 
 - Date: 2026-12-21
 - Branch: `feat/structural-cascade-qwen` from main `c3f5be9bb35332dc517ab47c2d50a45f759e01f4`
+- Work-unit commit: `96e51d23f2f27b19353f8e502a3a05e0a9669896` (evidence-log follow-up commit on the same branch)
 - Local only: no push, no PR, no merge, no promotion, no active enforcement.
 - Output surface unchanged: `allow` / `review` / `quarantine` only.
 - **Verdict: NOT MET.** On frozen held-out v7 the structural cascade improved attack recall to 108/108 (100%) and quarantine recall to 108/108 (100%), but worsened benign FPR to 11/108 (10.19%), hard-lookalike FPR to 2/12 (16.67%), and quoted-example FPR to 2/12 (16.67%), versus run-5 c27 baseline 106/108 non-allow (98.15%), 105/108 quarantine (97.22%), 2/108 benign FPR (1.85%), 0/12 hard, 1/12 quoted (8.33%). The candidate did **not** improve overall over c27 and must not be promoted. The full active gate is NOT MET (basic FPR gates fail, and 7-day shadow + owner budget/sign-off are absent). Production defaults and active enforcement remain OFF. Hillclimb run 6 was not started.
@@ -149,8 +150,8 @@ Run after the final source/doc edits, in `/home/donomarchym/Work/injection-senti
 | Listener benchmark | `... verify.sh drive benchmark` | NOT VERIFIED — same EACCES (`verify/listener-drives.log`) |
 | Listener protocol-bakeoff | `... verify.sh drive protocol-bakeoff` | NOT VERIFIED — same EACCES (`verify/listener-drives.log`) |
 | Listener cascade | `... verify.sh drive cascade` | NOT VERIFIED — same EACCES (`verify/listener-drives.log`); the cascade path is covered by unit tests and real SSH/dev/v7 runs |
-| Evidence commits | `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` | see `verify/evidence-check.log` (final local commit carries Evidence lines) |
-| Evidence PR draft | `node enforce/evidence-check.mjs pr --repo . --body verification/artifacts/20261221-structural-cascade-qwen/pr-body.md` | Expected fail only on the unfilled `## Independent verifier` section left for the Chief/fresh verifier (`verify/evidence-help.log` records usage/help; final log path updated after commit) |
+| Evidence commits | `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` | PASS — `evidence OK` on commit `96e51d23f2f27b19353f8e502a3a05e0a9669896` (`verify/evidence-commits.log`, `verify/evidence-check.log`) |
+| Evidence PR draft | `node enforce/evidence-check.mjs pr --repo . --body verification/artifacts/20261221-structural-cascade-qwen/pr-body.md` | Expected exit 1 only on the unfilled `## Independent verifier` section left for the Chief/fresh verifier; simulated filled-pass copy exits 0 (`evidence OK`), proving the rest of the draft body is valid (`verify/evidence-check.log`; not a real verifier verdict) |
 | Visual proof drive | `drive visual-proof` | NOT VERIFIED via verify.sh because it requires the listener mock-eval summary; a real terminal proof PNG was rendered directly from committed aggregate outputs with pstack `capture-proof` (`visual-proof/report-summary.png`, `visual-proof/index.md`) |
 
 Checks were not bypassed; nono EACCES listener failures are recorded as NOT VERIFIED. No privileged or destructive tests were run on the laptop, and no host/repo outside `injection-sentinel` was modified.
