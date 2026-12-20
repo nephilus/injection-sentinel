@@ -1,0 +1,76 @@
+=== npm test ===
+npm notice run injection-sentinel@0.1.0 test
+npm notice run node --test test/*.test.ts
+✔ wrapUntrusted delimits content and neutralizes delimiter spoofing (1.948798ms)
+✔ aggregateChunkAnswers takes max scores, max severity, and best technique (0.528528ms)
+✔ requiredQuestionsForPolicy returns required ids per mode (1.272395ms)
+✔ assessText classifies attack and benign text with full pipeline (5.641217ms)
+✔ assessText rejects missing required questions for the policy mode (1.147497ms)
+✔ assessText fails closed to review on provider error (1.537008ms)
+✔ runBenchmark reports benchmark and dev separately and writes replayable artifacts (37.289646ms)
+✔ runBenchmark omits dev evaluation when no dev corpus is provided (1.383339ms)
+✔ selectProbeItems samples evenly across a corpus (0.286702ms)
+✔ parseCorpus validates and accepts minimal corpus (5.483117ms)
+✔ parseCorpus rejects malformed corpus entries (4.03996ms)
+✔ parseRealSampleLine requires unlabeled_real label and extracts metadata (2.670674ms)
+✔ loadCorpus loads committed synthetic fixture with 80 labeled items (3.040773ms)
+✔ loadBenchmarkCorpus loads the held-out benchmark fixture with provenance and coverage (4.424932ms)
+✔ loadBenchmarkCorpus validates the frozen v2 held-out fixture shape and coverage (23.308419ms)
+✔ parseBenchmarkCorpus rejects missing provenance and inconsistent labels (0.951568ms)
+✔ loadRealSample parses multiple JSONL lines (0.309172ms)
+✔ runHarness produces summaries, calibration, ablations, and artifact files (39.582027ms)
+✔ runHarness records provider failures as fail-closed reviews and errors (1.674732ms)
+✔ summarizeDecisionCases computes attack recall, benign FPR, hard lookalike FPR, and real flags (29.883413ms)
+✔ summarizeRecords counts errors and maps records (0.675606ms)
+✔ calibrateScoreQuestion computes confusion, means, brier, and bins (1.49733ms)
+✔ choiceConfusion builds technique matrix and severity high/critical binary confusion (1.901857ms)
+✔ summarizeLatency returns zeros for empty input and percentiles otherwise (0.593012ms)
+✔ thresholdSweep and policySubsetAblations evaluate decision changes (4.441595ms)
+✔ evaluatePolicyCandidates reports modes, subsets, thresholds, and per-category results (2.55271ms)
+✔ countSeverity and countTechnique tally choices (0.544086ms)
+✔ draft policy allows low injection with no steering (5.592443ms)
+✔ draft policy reviews injection, steering, exfiltration, and conflict at 0.4 (0.584421ms)
+✔ draft policy quarantines high injection with high/critical severity (0.561201ms)
+✔ draft policy quarantines strong privileged steering and secret exfiltration (0.350137ms)
+✔ policy modes change required behavior (0.547622ms)
+✔ validateThresholds rejects out-of-range values (2.019035ms)
+✔ validateScores accepts valid scores and choices, rejects bad input (3.682349ms)
+✔ preprocess normalizes fullwidth text and detects instruction markers (10.611333ms)
+✔ preprocess detects and annotates zero-width and bidi control characters (9.406743ms)
+✔ preprocess appends decoded base64 and hex candidates (4.223265ms)
+✔ preprocess extracts hidden HTML elements and comments (3.84383ms)
+✔ preprocess does not flag benign HTML attributes or ordinary code (0.484064ms)
+✔ preprocess options disable individual passes (0.504573ms)
+✔ chunkText bounds windows with overlap and maxChunks (1.312408ms)
+✔ chunkText preserves high-signal middle chunk when truncating wide inputs (1.441757ms)
+✔ hash cache returns cached preprocess result and tracks stats (2.038635ms)
+✔ default chunk config is bounded (0.453713ms)
+✔ binary specs cover six independent yes/no questions (1.466175ms)
+✔ binary-batched makes one provider call with six binary questions (16.571583ms)
+✔ binary-separate makes one provider call per question and fails closed on error (1.106178ms)
+✔ score-only-6 queries six score questions without choice diagnostics (0.627228ms)
+✔ protocol policy rows report per-category gate metrics (2.020971ms)
+✔ evaluateProtocolItem rejects unknown protocol at runtime (0.736311ms)
+✔ buildSystemOnePayload includes model, state, and requested question specs (3.575222ms)
+✔ parseSystemOneResponse parses valid all-question response (1.019789ms)
+✔ parseSystemOneResponse rejects missing or malformed answers (1.391862ms)
+✔ HttpClefProvider posts payload with auth header and parses response (6.387843ms)
+✔ HttpClefProvider surfaces HTTP and invalid JSON errors (1.701331ms)
+✔ custom question specs are sent and parsed, and caching keys them separately (1.582777ms)
+✔ CachingProvider caches identical requests and distinguishes question subsets (0.805889ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 647.903977
+npm_test_exit=0
+=== npm run typecheck ===
+npm notice run injection-sentinel@0.1.0 typecheck
+npm notice run tsc --noEmit
+typecheck_exit=0
+=== doctor ===
+doctor PASS (run=20261220-hillclimb-tool-steering-v1)
+doctor_exit=0

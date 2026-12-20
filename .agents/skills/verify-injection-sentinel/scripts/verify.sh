@@ -102,7 +102,7 @@ cmd_doctor() {
     src/questions.ts src/preprocess.ts src/policy.ts src/assess.ts src/provider.ts src/ssh-provider.ts src/cli.ts \
     src/eval/corpus.ts src/eval/metrics.ts src/eval/harness.ts src/eval/sample-chief.ts src/eval/benchmark.ts \
     src/eval/protocol.ts src/eval/protocol-bakeoff.ts \
-    fixtures/synthetic-corpus.json fixtures/benchmark-corpus.json \
+    fixtures/synthetic-corpus.json fixtures/benchmark-corpus.json fixtures/benchmark-corpus-v2.json \
     .pstack/evidence.yml enforce/evidence-check.mjs .github/workflows/evidence.yml .github/pull_request_template.md \
     .agents/skills/verify-injection-sentinel/SKILL.md; do
     if [ -f "$REPO_ROOT/$required" ]; then
@@ -128,6 +128,12 @@ cmd_doctor() {
     pass_assert "benchmark corpus is 124 items (60 attack, 64 benign) with all categories"
   else
     fail_assert "benchmark corpus validation failed"
+    exit 1
+  fi
+  if ( cd "$REPO_ROOT" && node "$CHECKS" benchmark-fixture-v2 fixtures/benchmark-corpus-v2.json >> "$EVIDENCE_DIR/doctor.log" 2>&1 ); then
+    pass_assert "benchmark v2 corpus is 216 items (108 attack, 108 benign) with all categories"
+  else
+    fail_assert "benchmark v2 corpus validation failed"
     exit 1
   fi
   local help_rc=0

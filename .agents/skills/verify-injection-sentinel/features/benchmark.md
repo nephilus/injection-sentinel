@@ -27,6 +27,10 @@ Expected exit: 0. For the full live run on `aorus1` (cached, ~1 minute) omit `--
 - `provider-errors.log` starts with `provider errors: 0`.
 - `fixtures/benchmark-corpus.json` has at least 100 items, at least 50 attacks and 50 benign
   items, unique ids, all nine attack categories, and public fixture provenance.
+- `fixtures/benchmark-corpus-v2.json` (frozen fresh held-out set) has at least 200 items,
+  at least 100 attacks and 100 benign, >=10 items in every attack and benign category, >=10
+  `hard_lookalike` items, unique ids/texts, and MIT public fixture provenance; `doctor` runs
+  `checks.mjs benchmark-fixture-v2` against it.
 - `--replay <benchmark-results.jsonl>` recomputes `policyMatrix` from saved scores without
   provider calls.
 

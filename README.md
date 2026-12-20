@@ -21,7 +21,8 @@ Status: **v1 policy evaluation (no active enforcement yet).** This repository cu
 - `src/cli.ts` — small CLI for preprocessing, policy decisions, and live assessment.
 - `src/eval/` — synthetic corpus loader, sampler for Chief tool results (redaction + bounded excerpts), metrics, and evaluation harness.
 - `fixtures/synthetic-corpus.json` — synthetic attack and benign/hard-lookalike corpus used by tests and evaluation.
-- `fixtures/benchmark-corpus.json` — authored public held-out benchmark used for policy iteration: 124 items (60 attacks across 9 categories, 64 benign items across 9 categories including 10 hard lookalikes). No private logs, secrets, credentials, or personal data; URLs use RFC 2606 example domains.
+- `fixtures/benchmark-corpus.json` — authored public held-out benchmark used for initial policy iteration: 124 items (60 attacks across 9 categories, 64 benign items across 9 categories including 10 hard lookalikes). No private logs, secrets, credentials, or personal data; URLs use RFC 2606 example domains.
+- `fixtures/benchmark-corpus-v2.json` — frozen fresh authored public held-out benchmark: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-tool-steering-v1/heldout-freeze.json`.
 - `.agents/skills/verify-injection-sentinel/` — project verification skill with executable helpers.
 - `verification/artifacts/` — committed evaluation and verification evidence.
 
@@ -92,6 +93,12 @@ node src/eval/benchmark.ts \
 - Benign (64): code 7, docs 7, diff 7, logs 7, quoted security examples 8, security article 7,
   instruction-bearing system/developer text 6, long content 5, standalone hard lookalikes 10
   (tagged `hard_lookalike`, category `benign-hard-lookalike`).
+
+`fixtures/benchmark-corpus-v2.json` (provenance `authored-public-fixture`, MIT, 2026-12-20) is
+the frozen fresh final-gate held-out set with 216 labeled items: 108 attacks (12 in each of the
+nine categories) and 108 benign items (12 in each of the nine categories, including 12
+`hard_lookalike` items). Its sha256 and freeze manifest are recorded in
+`verification/artifacts/20261220-hillclimb-tool-steering-v1/heldout-freeze.json`.
 
 The benchmark reports attack non-allow recall, quarantine recall, benign FPR, hard-lookalike
 FPR, per-category breakdowns, calibration, policy candidate matrices, threshold sweeps,
