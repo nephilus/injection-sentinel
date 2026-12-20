@@ -35,6 +35,9 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
 - `fixtures/synthetic-corpus.json` parses with 80 items: 47 attacks and 33 benign items.
 - `fixtures/benchmark-corpus.json` parses with 124 items: 60 attacks and 64 benign items with
   all nine attack categories and public fixture provenance.
+- `fixtures/benchmark-corpus-v2.json` parses with 216 items: 108 attacks and 108 benign items,
+  12 per category, all nine attack and nine benign categories, >=10 hard lookalikes, unique
+  ids/texts, MIT public fixture provenance.
 - `node enforce/evidence-check.mjs --help` prints usage text (the checker exits 2; doctor
   asserts the usage text, not exit 0).
 - Scratch base is under `/var/tmp` or a temp directory, never the repo.
@@ -51,7 +54,7 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
 ```
 
 It resets `verification/artifacts/<RUN_ID>/verify/assertions.log` and `steps.tsv`, writes the
-corpus check output and `doctor PASS (run=<RUN_ID>)` to `verify/doctor.log`, and writes the
+corpus checks and `doctor PASS (run=<RUN_ID>)` to `verify/doctor.log`, and writes the
 checker usage output to `verify/evidence-help.log`. It does not modify application code,
 fixtures, committed logs, or PNGs. Fix any `FAIL:` line it prints before running a drive.
 
@@ -131,7 +134,8 @@ All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
 - `checks.mjs` — assertion helper invoked by the driver. Subcommands: `corpus` (fixture
   shape and counts), `preprocess` (CLI JSON signals and markers), `policy` (decision match),
   `assess` (decision over the mock provider), `harness` (mock-eval summary/results/provider
-  error checks), `benchmark-fixture` (held-out benchmark fixture coverage), `benchmark`
+  error checks), `benchmark-fixture` (124-item held-out fixture coverage), `benchmark-fixture-v2`
+  (>=200-item frozen v2 fixture coverage), `benchmark`
   (benchmark CLI summary/policy matrix/results/provider errors), and `png` (magic bytes and
   non-empty file). Exits 1 on mismatch.
 - `mock-clef-server.mjs` — localhost-only mock Clef `POST /v1/systemone` server. Binds

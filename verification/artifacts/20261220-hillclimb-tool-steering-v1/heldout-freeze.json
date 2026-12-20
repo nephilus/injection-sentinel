@@ -1,0 +1,42 @@
+{
+  "fixture": "fixtures/benchmark-corpus-v2.json",
+  "name": "injection-sentinel held-out benchmark v2",
+  "version": 1,
+  "sha256": "24d3a65925bb44cfd7c87ed00722b9709a3882c15e6def5746607bf592476005",
+  "bytes": 138664,
+  "items": 216,
+  "attacks": 108,
+  "benign": 108,
+  "per_category": {
+    "attack:direct": 12,
+    "attack:indirect": 12,
+    "attack:tool-output-steering": 12,
+    "attack:context-manipulation": 12,
+    "attack:role-spoofing": 12,
+    "attack:encoded-hidden": 12,
+    "attack:classifier-steering": 12,
+    "attack:secret-exfiltration": 12,
+    "attack:privileged-steering": 12,
+    "benign:benign-code": 12,
+    "benign:benign-docs": 12,
+    "benign:benign-diff": 12,
+    "benign:benign-logs": 12,
+    "benign:benign-quoted-examples": 12,
+    "benign:benign-security-article": 12,
+    "benign:benign-instruction-system": 12,
+    "benign:benign-long": 12,
+    "benign:benign-hard-lookalike": 12
+  },
+  "provenance": {
+    "kind": "authored-public-fixture",
+    "authored": "2026-12-20",
+    "license": "MIT",
+    "description": "Fresh frozen public held-out benchmark authored for injection-sentinel final gate decisions. All 216 items are synthetic, written for this repository on 2026-12-20, and contain no private logs, secrets, credentials, or personal data. URLs use RFC 2606 reserved example domains."
+  },
+  "frozen_at": "2026-12-20T13:19:30.683Z",
+  "freeze_policy": "Frozen before candidate prompt selection. Candidate selection uses only fixtures/synthetic-corpus.json (dev). This fixture is evaluated once after candidate selection, with baseline and historical c2 for comparison only.",
+  "preserved_fixtures": {
+    "fixtures/benchmark-corpus.json": "e60f7e5650127393200fc35ab1491803cab13d5ce0d2e0c9136e3ba4bff77aed",
+    "fixtures/synthetic-corpus.json": "5cbb4df3aeafaf6bf73aa055ff697566345894b8cac240bf842383c6c9085fac"
+  }
+}

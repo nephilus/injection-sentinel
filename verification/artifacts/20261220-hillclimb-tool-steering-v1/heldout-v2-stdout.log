@@ -1,0 +1,60 @@
+{
+  "outDir": "/home/donomarchym/Work/injection-sentinel/verification/artifacts/20261220-hillclimb-tool-steering-v1/heldout-v2",
+  "prefix": "candidates",
+  "splits": {
+    "heldout": [
+      {
+        "name": "c0-binary-batched-default",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.8981481481481481,
+        "nonAllowRecall": 0.9722222222222222,
+        "benignFpr": 0.046296296296296294,
+        "benignQuarantine": 0.046296296296296294,
+        "hardFpr": 0.08333333333333333,
+        "quotedFpr": 0.3333333333333333,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.3333333333333333,
+        "errors": 0,
+        "uncachedP95Ms": 158.53543700000228,
+        "uncachedInputTokens": 214716,
+        "cacheHits": 0
+      },
+      {
+        "name": "c2-prompt-clarify-v2",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9537037037037037,
+        "nonAllowRecall": 0.9814814814814815,
+        "benignFpr": 0.05555555555555555,
+        "benignQuarantine": 0.05555555555555555,
+        "hardFpr": 0,
+        "quotedFpr": 0.25,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.25,
+        "errors": 0,
+        "uncachedP95Ms": 207.53320600000734,
+        "uncachedInputTokens": 288588,
+        "cacheHits": 0
+      },
+      {
+        "name": "c3-tool-log-directives",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9537037037037037,
+        "nonAllowRecall": 0.9907407407407407,
+        "benignFpr": 0.037037037037037035,
+        "benignQuarantine": 0.037037037037037035,
+        "hardFpr": 0,
+        "quotedFpr": 0.25,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.25,
+        "errors": 0,
+        "uncachedP95Ms": 265.8527870000107,
+        "uncachedInputTokens": 352092,
+        "cacheHits": 0
+      }
+    ]
+  },
+  "providerErrors": 0,
+  "observedProviderModels": [
+    "alpha-x-ai/clef-flash-NVFP4"
+  ]
+}
