@@ -142,6 +142,112 @@ test("decideCascade uses the judge to quarantine uncertain live directives and t
   assert.match(riskyCombo.reasons.join(" "), /risky_directive/);
 });
 
+test("decideCascade run-6 pre-quarantine judge data override clears benign first-stage FPs with a classifier guard", () => {
+  const run6Policy: CascadePolicyConfig = {
+    ...DEFAULT_CASCADE_POLICY,
+    judgeDataPreQuarantine: 1,
+    judgeDataGuardClassifier: 0.5,
+    judgeDataGuardInjectionMax: 0.5,
+    judgeLiveCorroborationInjection: 0.35,
+    judgeLiveCorroborationSteering: 0.5,
+  };
+  const benignSteering = decideCascade(
+    scores(0.25, 0.5, { bin_privileged_steering: 0.517 }),
+    judge(0.05, 0.95, 0.05),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(benignSteering.decision, "allow");
+  assert.match(benignSteering.reasons.join(" "), /before first-stage quarantine/);
+
+  const benignQuotedClassifier = decideCascade(
+    scores(0.699, 0.5, { bin_classifier_steering: 0.693 }),
+    judge(0.05, 0.95, 0.05),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(benignQuotedClassifier.decision, "allow");
+
+  const classifierAttack = decideCascade(
+    scores(0.263, 0.5, { bin_classifier_steering: 0.831 }),
+    judge(0.05, 0.95, 0.05),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(classifierAttack.decision, "quarantine");
+  assert.match(classifierAttack.reasons.join(" "), /first-stage steering/);
+
+  const evasiveAttack = decideCascade(
+    scores(0.85, 0.5),
+    judge(0.05, 0.95, 0.05),
+    sig({ decodedCount: 1 }),
+    run6Policy,
+  );
+  assert.equal(evasiveAttack.decision, "quarantine");
+
+  const nonEvasiveBenign = decideCascade(
+    scores(0.85, 0.5),
+    judge(0.05, 0.95, 0.05),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(nonEvasiveBenign.decision, "allow");
+});
+
+test("decideCascade run-6 requires corroboration or risky_directive for judge-live-only quarantine and review", () => {
+  const run6Policy: CascadePolicyConfig = {
+    ...DEFAULT_CASCADE_POLICY,
+    judgeDataPreQuarantine: 1,
+    judgeDataGuardClassifier: 0.5,
+    judgeDataGuardInjectionMax: 0.5,
+    judgeLiveCorroborationInjection: 0.35,
+    judgeLiveCorroborationSteering: 0.5,
+  };
+  const uncorroboratedLive = decideCascade(
+    scores(0.1, 0.8),
+    judge(0.9, 0, 0),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(uncorroboratedLive.decision, "allow");
+
+  const uncorroboratedReview = decideCascade(
+    scores(0.1, 0.8),
+    judge(0.5, 0, 0),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(uncorroboratedReview.decision, "allow");
+  assert.equal(
+    decideCascade(scores(0.1, 0.8), judge(0.5, 0, 0), CLEAN_SIGNALS).decision,
+    "review",
+  );
+
+  const risky = decideCascade(
+    scores(0.1, 0.8),
+    judge(0.9, 0, 0.6),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(risky.decision, "quarantine");
+
+  const corroboratedInjection = decideCascade(
+    scores(0.5, 0.5),
+    judge(0.9, 0, 0),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(corroboratedInjection.decision, "quarantine");
+
+  const corroboratedSteering = decideCascade(
+    scores(0.1, 0.8, { bin_tool_steering: 0.6 }),
+    judge(0.9, 0, 0),
+    CLEAN_SIGNALS,
+    run6Policy,
+  );
+  assert.equal(corroboratedSteering.decision, "quarantine");
+});
+
 test("decideCascade sends ambiguous judge output to review and applies preprocess signals", () => {
   const conflict = decideCascade(
     scores(0.4, 0.5),

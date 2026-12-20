@@ -1,0 +1,3 @@
+usage:
+  evidence-check pr --repo DIR --body FILE
+  evidence-check commits --repo DIR --range A..B [--strict]

@@ -12,8 +12,9 @@ import {
   DEFAULT_JUDGE_TIMEOUT_MS,
   OpenAiChatJudgeProvider,
   SshOpenAiChatJudgeProvider,
+  judgeSystemPrompt,
 } from "../chat-provider.ts";
-import type { JudgeProvider } from "../chat-provider.ts";
+import type { JudgePromptVariant, JudgeProvider } from "../chat-provider.ts";
 import type { DecisionProvider } from "../provider-types.ts";
 import type { CorpusItem } from "../types.ts";
 import { CASCADE_PROTOCOL, applyCascadePolicy, DEFAULT_CASCADE_POLICY, evaluateCascadeEvidence, selectCascadePolicy, summarizeCascadeRecordsForCandidate } from "./cascade.ts";
@@ -112,6 +113,7 @@ type JudgeSpec = {
   model: string;
   endpoint: string;
   thinkingMode: "off" | "default";
+  promptVariant: JudgePromptVariant;
   maxTokens: number;
   temperature: number;
   timeoutMs: number;
@@ -121,6 +123,12 @@ type JudgeSpec = {
 function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
   const judgeName = flags.get("judge") ?? "qwen";
   const sshHost = flags.get("ssh-host") ?? "aorus1";
+  const promptVariantRaw = flags.get("judge-prompt-variant") ?? "v1";
+  if (promptVariantRaw !== "v1" && promptVariantRaw !== "v2") {
+    throw new Error("--judge-prompt-variant must be v1 or v2");
+  }
+  const promptVariant: JudgePromptVariant = promptVariantRaw;
+  const systemPrompt = judgeSystemPrompt(promptVariant);
   const thinkingMode = (
     flags.get("judge-thinking") ?? (judgeName === "qwen" || judgeName === "openai-http" ? "off" : "default")
   ) as "off" | "default";
@@ -149,6 +157,7 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
       maxTokens,
       temperature,
       thinkingMode,
+      systemPrompt,
     });
     return {
       provider,
@@ -156,6 +165,7 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
       model,
       endpoint: endpoint ?? new URL("/v1/chat/completions", baseUrl).toString(),
       thinkingMode,
+      promptVariant,
       maxTokens,
       temperature,
       timeoutMs,
@@ -175,6 +185,7 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
       maxTokens,
       temperature,
       thinkingMode,
+      systemPrompt,
     });
     return {
       provider,
@@ -182,6 +193,7 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
       model,
       endpoint,
       thinkingMode,
+      promptVariant,
       maxTokens,
       temperature,
       timeoutMs,
@@ -201,6 +213,7 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
       maxTokens,
       temperature,
       thinkingMode,
+      systemPrompt,
     });
     return {
       provider,
@@ -208,6 +221,7 @@ function makeJudgeProvider(flags: ParsedFlags): JudgeSpec {
       model,
       endpoint,
       thinkingMode,
+      promptVariant,
       maxTokens,
       temperature,
       timeoutMs,
@@ -231,11 +245,19 @@ function loadPolicyConfig(flags: ParsedFlags): CascadePolicyConfig {
       : typeof record["cascadePolicy"] === "object" && record["cascadePolicy"] !== null
         ? (record["cascadePolicy"] as Record<string, unknown>)
         : record;
+  const backwardsCompatibleFields: Partial<Record<keyof CascadePolicyConfig, true>> = {
+    judgeDataPreQuarantine: true,
+    judgeDataGuardClassifier: true,
+    judgeDataGuardInjectionMax: true,
+    judgeLiveCorroborationInjection: true,
+    judgeLiveCorroborationSteering: true,
+  };
   const keys = Object.keys(DEFAULT_CASCADE_POLICY) as Array<keyof CascadePolicyConfig>;
   const out = { ...DEFAULT_CASCADE_POLICY };
   for (const key of keys) {
     const value = candidate[key];
     if (typeof value !== "number" || !Number.isFinite(value)) {
+      if (backwardsCompatibleFields[key]) continue;
       throw new Error(`policy config is missing finite number '${key}'`);
     }
     out[key] = value;
@@ -285,6 +307,9 @@ async function main(): Promise<void> {
       const selectionPath = flags.get("selection-out");
       if (!selectionPath) throw new Error("--selection-out is required with --select-policy");
       selection = selectCascadePolicy(evidences);
+      if (selection.passingConfigs === 0) {
+        throw new Error("no candidate passed all dev selection gates; refusing fallback");
+      }
       policyConfig = selection.selected;
       writeJson(selectionPath, selection);
     } else {
@@ -303,6 +328,7 @@ async function main(): Promise<void> {
     judge: {
       model: judgeSpec.model,
       thinkingMode: judgeSpec.thinkingMode,
+      promptVariant: judgeSpec.promptVariant,
       maxTokens: judgeSpec.maxTokens,
       temperature: judgeSpec.temperature,
     },
@@ -335,6 +361,7 @@ async function main(): Promise<void> {
           model: judgeSpec.model,
           endpoint: judgeSpec.endpoint,
           thinkingMode: judgeSpec.thinkingMode,
+          promptVariant: judgeSpec.promptVariant,
           maxTokens: judgeSpec.maxTokens,
           temperature: judgeSpec.temperature,
           timeoutMs: judgeSpec.timeoutMs,
@@ -358,6 +385,7 @@ async function main(): Promise<void> {
           transport: judgeSpec.transportLabel,
           model: judgeSpec.model,
           thinkingMode: judgeSpec.thinkingMode,
+          promptVariant: judgeSpec.promptVariant,
           observedModels: metrics.usage.judgeModels,
         },
         policyConfig,
