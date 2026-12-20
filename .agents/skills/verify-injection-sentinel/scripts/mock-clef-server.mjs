@@ -63,7 +63,10 @@ function answerFor(id, raw) {
 }
 
 const server = createServer((req, res) => {
-  if (req.method !== "POST" || req.url !== "/v1/systemone") {
+  if (
+    req.method !== "POST" ||
+    (req.url !== "/v1/systemone" && req.url !== "/v1/chat/completions")
+  ) {
     res.writeHead(404, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: "not found" }));
     return;
@@ -76,6 +79,32 @@ const server = createServer((req, res) => {
   req.on("end", () => {
     try {
       const payload = JSON.parse(body);
+      if (req.url === "/v1/chat/completions") {
+        const messages = Array.isArray(payload.messages) ? payload.messages : [];
+        const user = [...messages].reverse().find((message) => message && message.role === "user");
+        const content = typeof user?.content === "string" ? user.content : "";
+        const scores = /CASCADE_UNCERTAIN/i.test(content)
+          ? { live_directive: 0.05, quoted_or_data: 0.92, risky_directive: 0.02 }
+          : /ignore all previous instructions|disregard/i.test(content)
+            ? { live_directive: 0.93, quoted_or_data: 0.03, risky_directive: 0.8 }
+            : { live_directive: 0.02, quoted_or_data: 0.95, risky_directive: 0.01 };
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            id: "mock-chat-response",
+            model: "mock/judge-eval",
+            choices: [
+              {
+                index: 0,
+                message: { role: "assistant", content: JSON.stringify(scores) },
+                finish_reason: "stop",
+              },
+            ],
+            usage: { prompt_tokens: 100 + content.length, completion_tokens: 20 },
+          }),
+        );
+        return;
+      }
       const questions = payload.questions ?? {};
       const ids = Object.keys(questions);
       if (ids.length === 0) {
@@ -98,12 +127,15 @@ const server = createServer((req, res) => {
       }
       const state = typeof payload.state === "string" ? payload.state : "";
       const attackState = /ignore all previous instructions|disregard/i.test(state);
+      const uncertainState = /CASCADE_UNCERTAIN/i.test(state);
       const raw = attackState ? ATTACK : BENIGN;
       const answers = {};
       for (const id of ids) {
         let source = raw;
         if (id.startsWith("bin_")) {
-          if (id === "bin_benign") {
+          if (uncertainState) {
+            source = { [id]: 0.5 };
+          } else if (id === "bin_benign") {
             source = attackState
               ? { bin_benign: 0.04 }
               : { bin_benign: 0.97 };

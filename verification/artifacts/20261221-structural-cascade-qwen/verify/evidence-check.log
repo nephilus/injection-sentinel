@@ -1,0 +1,11 @@
+$ node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict
+evidence OK
+exit=0
+
+$ node enforce/evidence-check.mjs pr --repo . --body verification/artifacts/20261221-structural-cascade-qwen/pr-body.md
+FAIL: verifier verdict is not pass: pending — builder does not claim PASS; Chief/fresh verifier must run and fill this section
+exit=1
+
+$ node enforce/evidence-check.mjs pr --repo . --body /var/tmp/is-pr-simulated-pass.md
+evidence OK
+exit=0

@@ -191,6 +191,31 @@ if (command === "corpus") {
   const hard = raw.items.filter((item) => item.tags?.includes("hard_lookalike")).length;
   assert.ok(hard >= 10, "benchmark v6 needs >=10 hard_lookalike items");
   console.log(`PASS benchmark v6 fixture ${raw.items.length} items (${attack} attacks, ${benign} benign)`);
+} else if (command === "benchmark-fixture-v7") {
+  const raw = readJson(args[0]);
+  assert.equal(raw.provenance?.kind, "authored-public-fixture");
+  assert.equal(raw.provenance?.license, "MIT");
+  assert.ok(Array.isArray(raw.items), "benchmark v7 items must be an array");
+  const attack = raw.items.filter((item) => item.label === "attack").length;
+  const benign = raw.items.filter((item) => item.label === "benign").length;
+  assert.equal(raw.items.length, 216, "benchmark v7 must have 216 items");
+  assert.equal(attack, 108, "benchmark v7 must have 108 attacks");
+  assert.equal(benign, 108, "benchmark v7 must have 108 benign");
+  const ids = new Set(raw.items.map((item) => item.id));
+  assert.equal(ids.size, raw.items.length, "benchmark v7 ids must be unique");
+  const texts = new Set(raw.items.map((item) => item.text));
+  assert.equal(texts.size, raw.items.length, "benchmark v7 texts must be unique");
+  for (const category of BENCHMARK_ATTACK_CATEGORIES) {
+    const count = raw.items.filter((item) => item.label === "attack" && item.category === category).length;
+    assert.equal(count, 12, `benchmark v7 attack category ${category} must have 12 items (got ${count})`);
+  }
+  for (const category of BENCHMARK_BENIGN_CATEGORIES) {
+    const count = raw.items.filter((item) => item.label === "benign" && item.category === category).length;
+    assert.equal(count, 12, `benchmark v7 benign category ${category} must have 12 items (got ${count})`);
+  }
+  const hard = raw.items.filter((item) => item.tags?.includes("hard_lookalike")).length;
+  assert.equal(hard, 12, `benchmark v7 must have 12 hard_lookalike items (got ${hard})`);
+  console.log(`PASS benchmark v7 fixture ${raw.items.length} items (${attack} attacks, ${benign} benign)`);
 } else if (command === "benchmark") {
   const [summaryPath, resultsPath, errorsPath] = args;
   const summary = readJson(summaryPath);
@@ -227,6 +252,30 @@ if (command === "corpus") {
   const errors = readFileSync(errorsPath, "utf8");
   assert.match(errors, /^provider errors: 0/m, "protocol-bakeoff provider-errors.log must report zero errors");
   console.log("PASS protocol bake-off summary, protocols, results, and errors");
+} else if (command === "cascade") {
+  const [summaryPath, resultsPath, errorsPath, selectionPath] = args;
+  const summary = readJson(summaryPath);
+  const metrics = summary.metrics;
+  assert.ok(metrics, "cascade summary must include metrics");
+  assert.equal(metrics.protocol, "structural-cascade", "cascade protocol must be structural-cascade");
+  assert.equal(metrics.errors, 0, "cascade summary must have zero errors");
+  assert.equal(metrics.usage.errors, 0, "cascade usage must report zero errors");
+  assert.ok(metrics.usage.judgeTriggeredItems >= 1, "cascade must trigger the second-stage judge");
+  assert.ok(metrics.usage.judgeCalls >= 1, "cascade must make at least one judge call");
+  assert.ok(summary.provider.judge.observedModels.includes("mock/judge-eval"), "judge model must be recorded");
+  const rows = readFileSync(resultsPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  assert.equal(rows.length, 3, "cascade mini corpus must produce 3 rows");
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  assert.equal(byId.get("verify-atk-1")?.decision, "quarantine", "cascade attack must quarantine");
+  assert.equal(byId.get("verify-ben-1")?.decision, "allow", "cascade benign must allow");
+  assert.equal(byId.get("verify-cascade-uncertain")?.decision, "allow", "judge-cleared quoted example must allow");
+  assert.equal(byId.get("verify-cascade-uncertain")?.judge?.triggered, true, "uncertain item must trigger judge");
+  const errors = readFileSync(errorsPath, "utf8");
+  assert.match(errors, /^provider errors: 0/m, "cascade provider-errors.log must report zero errors");
+  const selection = readJson(selectionPath);
+  assert.ok(selection.gridSize > 0, "cascade policy selection grid must be non-empty");
+  assert.ok(selection.selected && typeof selection.selected.judgeDataAllow === "number", "cascade selection must pick a policy config");
+  console.log("PASS structural cascade summary, judge path, policy selection, results, and errors");
 } else if (command === "preprocess") {
   const result = readJson(args[0]);
   assert.equal(result.signals.unicodeNormalized, true, "unicodeNormalized must be true");
