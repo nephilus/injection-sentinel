@@ -1,0 +1,4 @@
+$ node src/cli.ts preprocess
+error: --text-file is required
+
+exit=1 (expected=1)
