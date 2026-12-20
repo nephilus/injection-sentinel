@@ -3,7 +3,7 @@ generated from committed result JSONs: heldout-v3/candidates-summary.json, hillc
 
 HELD-OUT v3 (108 attacks, 108 benign)
 candidate                non-allow   qtn     benFPR  hardFPR quotedFPR  tokens    p95ms
-c0-binary-batched-default  92.6%  81.5%    4.6%    8.3%    25.0%   213989  157.2
+c0-binary-batched-default  92.6%  81.5%    5.6%    8.3%    33.3%   213989  157.2
 c2-prompt-clarify-v2       96.3%  94.4%    4.6%    0.0%    25.0%   287861  207.4
 c3-tool-log-directives     94.4%  92.6%    2.8%    0.0%    25.0%   351365  265.0
 c7-quoted-strong           97.2%  93.5%    0.0%    0.0%     0.0%   419189  311.9
