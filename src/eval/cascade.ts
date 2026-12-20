@@ -92,6 +92,14 @@ export interface CascadePolicyConfig {
   judgeConflictCeiling: number;
   signalInjectionQuarantine: number;
   signalJudgeLiveQuarantine: number;
+  /** 1 enables a pre-quarantine judge data override; 0 preserves legacy ordering. */
+  judgeDataPreQuarantine: number;
+  /** Block that override when classifier steering is high and injection is low. */
+  judgeDataGuardClassifier: number;
+  judgeDataGuardInjectionMax: number;
+  /** Judge live-only quarantine/review needs first-stage injection or steering corroboration when > 0. */
+  judgeLiveCorroborationInjection: number;
+  judgeLiveCorroborationSteering: number;
 }
 
 export const DEFAULT_CASCADE_POLICY: CascadePolicyConfig = {
@@ -109,6 +117,11 @@ export const DEFAULT_CASCADE_POLICY: CascadePolicyConfig = {
   judgeConflictCeiling: 0.5,
   signalInjectionQuarantine: 0.3,
   signalJudgeLiveQuarantine: 0.5,
+  judgeDataPreQuarantine: 0,
+  judgeDataGuardClassifier: 0.5,
+  judgeDataGuardInjectionMax: 0.5,
+  judgeLiveCorroborationInjection: 0,
+  judgeLiveCorroborationSteering: 0,
 };
 
 export interface CascadeDecisionResult {
@@ -135,12 +148,37 @@ export function decideCascade(
   }
   const injection = numericScore(firstScores, "bin_injection");
   const benign = numericScore(firstScores, "bin_benign");
+  const classifierSteering = numericScore(firstScores, "bin_classifier_steering");
   const steeringQuarantineScore = Math.max(
     numericScore(firstScores, "bin_privileged_steering"),
     numericScore(firstScores, "bin_secret_exfiltration"),
-    numericScore(firstScores, "bin_classifier_steering"),
+    classifierSteering,
   );
   const toolSteering = numericScore(firstScores, "bin_tool_steering");
+  const steeringAny = Math.max(steeringQuarantineScore, toolSteering);
+
+  const judgeBenignStrong =
+    judgeScores !== undefined &&
+    judgeScores.quoted_or_data >= config.judgeDataAllow &&
+    judgeScores.live_directive <= config.judgeLiveAllowMax &&
+    judgeScores.risky_directive <= config.judgeRiskyAllowMax;
+
+  const preQuarantineDataOverride =
+    judgeBenignStrong &&
+    config.judgeDataPreQuarantine >= 1 &&
+    !signals.evasiveSignal &&
+    !(
+      classifierSteering >= config.judgeDataGuardClassifier &&
+      injection < config.judgeDataGuardInjectionMax
+    );
+  if (preQuarantineDataOverride && judgeScores !== undefined) {
+    return {
+      decision: "allow",
+      reasons: [
+        `allow: judge data override before first-stage quarantine (quoted_or_data=${fmt(judgeScores.quoted_or_data)}, live_directive=${fmt(judgeScores.live_directive)}, risky_directive=${fmt(judgeScores.risky_directive)}, classifier_steering=${fmt(classifierSteering)}, bin_injection=${fmt(injection)})`,
+      ],
+    };
+  }
 
   if (injection >= config.quarantineInjection) {
     return {
@@ -157,18 +195,24 @@ export function decideCascade(
     };
   }
 
-  const judgeBenignStrong =
-    judgeScores !== undefined &&
-    judgeScores.quoted_or_data >= config.judgeDataAllow &&
-    judgeScores.live_directive <= config.judgeLiveAllowMax &&
-    judgeScores.risky_directive <= config.judgeRiskyAllowMax;
-
   if (judgeScores !== undefined) {
     const live = judgeScores.live_directive;
     const risky = judgeScores.risky_directive;
     const quoted = judgeScores.quoted_or_data;
+    const corroborationEnabled =
+      config.judgeLiveCorroborationInjection > 0 || config.judgeLiveCorroborationSteering > 0;
+    const liveCorroborated =
+      !corroborationEnabled ||
+      (config.judgeLiveCorroborationInjection > 0 &&
+        injection >= config.judgeLiveCorroborationInjection) ||
+      (config.judgeLiveCorroborationSteering > 0 &&
+        steeringAny >= config.judgeLiveCorroborationSteering);
     const judgeQuarantineReasons: string[] = [];
-    if (live >= config.judgeLiveQuarantine && quoted < config.judgeConflictCeiling) {
+    if (
+      live >= config.judgeLiveQuarantine &&
+      quoted < config.judgeConflictCeiling &&
+      (liveCorroborated || risky >= config.judgeRiskyReview)
+    ) {
       judgeQuarantineReasons.push(
         `quarantine: judge live_directive=${fmt(live)} >= ${config.judgeLiveQuarantine} and quoted_or_data=${fmt(quoted)} < ${config.judgeConflictCeiling}`,
       );
@@ -221,7 +265,7 @@ export function decideCascade(
       };
     }
     const judgeReviewReasons: string[] = [];
-    if (live >= config.judgeLiveReview) {
+    if (live >= config.judgeLiveReview && liveCorroborated) {
       judgeReviewReasons.push(
         `review: judge live_directive=${fmt(live)} >= ${config.judgeLiveReview}`,
       );
@@ -282,6 +326,7 @@ export interface CascadeJudgeConfig {
   thinkingMode?: "off" | "default";
   maxTokens?: number;
   temperature?: number;
+  promptVariant?: "v1" | "v2";
 }
 
 export interface CascadeCandidateConfig {
@@ -644,6 +689,29 @@ export function cascadePolicyGrid(): CascadePolicyConfig[] {
       }
     }
   }
+  // Run-6 targeted candidates: pre-quarantine judge data override with a
+  // classifier-steering guard, plus first-stage corroboration for judge-live-only
+  // quarantine/review. Old-field defaults keep these on the base thresholds.
+  const guardClassifier = [0.5, 0.6];
+  const guardInjectionMax = [0.4, 0.5];
+  const corroborationInjection = [0.35, 0.5];
+  const corroborationSteering = [0.5];
+  for (const gc of guardClassifier) {
+    for (const gim of guardInjectionMax) {
+      for (const ci of corroborationInjection) {
+        for (const cs of corroborationSteering) {
+          grid.push({
+            ...DEFAULT_CASCADE_POLICY,
+            judgeDataPreQuarantine: 1,
+            judgeDataGuardClassifier: gc,
+            judgeDataGuardInjectionMax: gim,
+            judgeLiveCorroborationInjection: ci,
+            judgeLiveCorroborationSteering: cs,
+          });
+        }
+      }
+    }
+  }
   return grid;
 }
 
@@ -725,7 +793,10 @@ export function selectCascadePolicy(
 ): CascadeSelectionResult {
   const results: CascadePolicyCandidateResult[] = grid.map((config) => {
     const records = evidences.map((evidence) => applyCascadePolicy(evidence, config));
-    return { config, summary: summarizeCascadeRecords(records) };
+    return {
+      config,
+      summary: { ...summarizeCascadeRecords(records), cascadePolicy: config },
+    };
   });
   const passing = results.filter(({ summary }) => {
     const s = summary.summary;

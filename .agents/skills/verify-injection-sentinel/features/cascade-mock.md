@@ -21,6 +21,7 @@ node src/eval/cascade-runner.ts \
   --kind dev \
   --transport http --base-url http://127.0.0.1:<port> \
   --judge openai-http --judge-base-url http://127.0.0.1:<port> --judge-model mock/judge-eval \
+  --judge-prompt-variant v1 \
   --select-policy \
   --out <evidence>/verify/cascade-mock/cascade-results.jsonl \
   --summary-out <evidence>/verify/cascade-mock/cascade-summary.json \
@@ -38,11 +39,15 @@ Expected exit: 0.
 - `cascade-results.jsonl` has 3 rows: the confident attack quarantines, the benign item
   allows, and the uncertain quoted example triggers the judge and is cleared to allow by judge
   scores.
-- `cascade-selection.json` has a non-empty policy grid and a selected policy config.
+- `cascade-selection.json` has a non-empty policy grid and a selected policy config, and dev
+  selection refuses a fallback when no candidate passes all gates.
+- `--judge-prompt-variant` accepts `v1` (default) or `v2`; the run-6 policy fields
+  (`judgeDataPreQuarantine`, classifier guard thresholds, and first-stage corroboration
+  thresholds) default to legacy-off behavior when omitted or zero.
 - `provider-errors.log` starts with `provider errors: 0`.
 
 ## Failure condition
 
 Any nonzero exit, missing judge trigger, nonzero errors, wrong cascade decision, or failed
-policy selection fails the drive. Live model-quality evidence comes from the separate report
-under `verification/artifacts/<run-id>/report.md`.
+policy selection (including zero dev-passing candidates) fails the drive. Live model-quality
+evidence comes from the separate report under `verification/artifacts/<run-id>/report.md`.

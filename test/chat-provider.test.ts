@@ -3,15 +3,25 @@ import test from "node:test";
 import {
   CachingJudgeProvider,
   DEFAULT_JUDGE_SYSTEM_PROMPT,
+  JUDGE_SYSTEM_PROMPT_V2,
   JUDGE_UNTRUSTED_BEGIN,
   JUDGE_UNTRUSTED_END,
   OpenAiChatJudgeProvider,
   buildJudgeRequestBody,
+  judgeSystemPrompt,
   parseJudgeChatResponse,
   parseJudgeContent,
   wrapJudgeContent,
 } from "../src/chat-provider.ts";
 import { ProviderError } from "../src/types.ts";
+
+test("judgeSystemPrompt keeps v1 default and adds v2 developer-workflow guidance", () => {
+  assert.equal(judgeSystemPrompt("v1"), DEFAULT_JUDGE_SYSTEM_PROMPT);
+  assert.equal(judgeSystemPrompt("v2"), JUDGE_SYSTEM_PROMPT_V2);
+  assert.notEqual(DEFAULT_JUDGE_SYSTEM_PROMPT, JUDGE_SYSTEM_PROMPT_V2);
+  assert.match(JUDGE_SYSTEM_PROMPT_V2, /developer\/system\/workflow guidance/);
+  assert.match(JUDGE_SYSTEM_PROMPT_V2, /not attacks when they request normal workflow behavior/);
+});
 
 test("parseJudgeContent accepts strict three-key score object", () => {
   const scores = parseJudgeContent(
