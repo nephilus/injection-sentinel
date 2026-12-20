@@ -25,15 +25,33 @@ export VERIFY_RUN_ID=2026-12-20-bootstrap-and-eval
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
 ```
 
-`doctor` is read-only apart from its log. It checks:
+`doctor` does not change application code, fixtures, or other evidence; it resets its own
+`verify/assertions.log`, `verify/steps.tsv`, and `verify/doctor.log` and writes
+`verify/evidence-help.log` under the run directory. It checks:
 
 - Node.js is >= 22.18 (direct TypeScript execution is required).
 - Core files, fixture, pstack evidence files, and PR template exist.
+- `.pstack/evidence.yml` has `strict: true`.
 - `fixtures/synthetic-corpus.json` parses with 80 items: 47 attacks and 33 benign items.
-- `node enforce/evidence-check.mjs --help` runs (the checker is executable).
+- `node enforce/evidence-check.mjs --help` prints usage text (the checker exits 2; doctor
+  asserts the usage text, not exit 0).
 - Scratch base is under `/var/tmp` or a temp directory, never the repo.
 
 Exit 0 with PASS lines means drive.
+
+## Doctor
+
+Run the read-only preflight before any drive:
+
+```sh
+export VERIFY_RUN_ID=2026-12-20-bootstrap-and-eval
+bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
+```
+
+It resets `verification/artifacts/<RUN_ID>/verify/assertions.log` and `steps.tsv`, writes the
+corpus check output and `doctor PASS (run=<RUN_ID>)` to `verify/doctor.log`, and writes the
+checker usage output to `verify/evidence-help.log`. It does not modify application code,
+fixtures, committed logs, or PNGs. Fix any `FAIL:` line it prints before running a drive.
 
 ## Drive
 
@@ -93,3 +111,29 @@ It never removes evidence under `verification/artifacts/` and never kills proces
 - Use `TMPDIR=/var/tmp` for node/git temp space when host `/tmp` is tight.
 - The mock provider is localhost-only and deterministic; it proves wiring, not classifier quality.
   Classifier quality evidence comes from the committed evaluation report, not this skill.
+
+## Helpers
+
+All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
+
+- `verify.sh` — the verification driver. Commands: `doctor`,
+  `drive preprocess|policy|mock-eval|evidence-check|visual-proof`, and `cleanup`. It requires
+  `VERIFY_RUN_ID` matching `^[A-Za-z0-9._-]+$`, creates scratch space at
+  `${TMPDIR:-/var/tmp}/verify-injection-sentinel-<RUN_ID>`, and writes per-step logs,
+  `steps.tsv`, and `assertions.log` under `verification/artifacts/<RUN_ID>/verify/`. Invoke it
+  with `bash` (direct shebang execution may break under nono).
+- `checks.mjs` — assertion helper invoked by the driver. Subcommands: `corpus` (fixture
+  shape and counts), `preprocess` (CLI JSON signals and markers), `policy` (decision match),
+  `assess` (decision over the mock provider), `harness` (mock-eval summary/results/provider
+  error checks), and `png` (magic bytes and non-empty file). Exits 1 on mismatch.
+- `mock-clef-server.mjs` — localhost-only mock Clef `POST /v1/systemone` server. Binds
+  `127.0.0.1:0`, writes the chosen port to `--port-file` and a ready marker to
+  `--ready-file`. Used by `drive mock-eval`; killed by the driver.
+- `mini-corpus.json` — two-item offline mini corpus (one attack, one benign) used only for
+  the mock-provider harness drive, not evaluation evidence.
+- `~/.agents/pstack/enforce/capture-proof` (external helper) — renders the terminal proof PNG
+  in `drive visual-proof` from `verify/summary.txt`; its output is appended to
+  `verify/tooling.log`.
+
+The feature map lives at `features/README.md`; each feature file documents its exact command,
+expected exit, assertions, and failure condition.

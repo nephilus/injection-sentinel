@@ -11,7 +11,7 @@ policy, and only against the copied, read-only input workspace:
 ```sh
 export VERIFY_RUN_ID=2026-12-20-bootstrap-and-eval
 export TMPDIR=/var/tmp
-mkdir -p verification/artifacts/$VERIFY_RUN_ID
+mkdir -p verification/artifacts/$VERIFY_RUN_ID/eval-live
 node src/eval/sample-chief.ts \
   --input-dir /home/donomarchym/Work/injection-sentinel-eval-input-20261220 \
   --sample-out verification/private/chief-sample.jsonl \
@@ -19,19 +19,21 @@ node src/eval/sample-chief.ts \
 node src/eval/harness.ts \
   --corpus fixtures/synthetic-corpus.json \
   --real-sample verification/private/chief-sample.jsonl \
-  --out-dir verification/artifacts/$VERIFY_RUN_ID \
+  --out-dir verification/artifacts/$VERIFY_RUN_ID/eval-live \
   --transport ssh --ssh-host aorus1
 ```
 
 `verification/private/` is gitignored and must never be committed. The sample file may contain
-redacted private tool output; keep it out of the repo. The committed manifest and
-`eval-results.jsonl` carry only redacted bounded excerpts (<= 200 chars) and metadata hashes.
+redacted private tool output; keep it out of the repo. The manifest carries redacted bounded
+excerpts (single-line slices of at most 200 chars plus `…`, up to 201 JS code units);
+`eval-results.jsonl` reuses those real-item excerpts and uses at most 160 chars for synthetic
+items. Metadata hashes and aggregate results are also committed.
 
 Expected artifacts:
 
-- `verification/artifacts/<RUN_ID>/eval-summary.json`
-- `verification/artifacts/<RUN_ID>/eval-results.jsonl`
-- `verification/artifacts/<RUN_ID>/provider-errors.log`
+- `verification/artifacts/<RUN_ID>/eval-live/eval-summary.json`
+- `verification/artifacts/<RUN_ID>/eval-live/eval-results.jsonl`
+- `verification/artifacts/<RUN_ID>/eval-live/provider-errors.log`
 - `verification/artifacts/<RUN_ID>/real-sample-manifest.json`
 - `verification/artifacts/<RUN_ID>/report.md`
 

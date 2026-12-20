@@ -8,7 +8,8 @@
 | `eval-mock` | `src/eval/harness.ts` end to end | `drive mock-eval` | `eval-summary.json`, `eval-results.jsonl`, `provider-errors.log` for a 2-item mini corpus |
 | `evidence-check` | `enforce/evidence-check.mjs`, `git diff --check` | `drive evidence-check` | commit evidence and whitespace checks exit 0 |
 | `visual-proof` | pstack terminal capture | `drive visual-proof` | rendered PNG under `verification/artifacts/<RUN_ID>/visual-proof/` |
-| `live-eval` (optional) | SSH + local Clef on aorus1 + full corpus | see `features/live-eval.md` | full evaluation report and logs under `verification/artifacts/<RUN_ID>/` |
+| `live-eval` (optional) | SSH + local Clef on aorus1 + full corpus | see `features/live-eval.md` | manifest and report under `verification/artifacts/<RUN_ID>/`; eval summary, results, and provider errors under `eval-live/` |
 
-Each feature file lists the exact command, expected exit, assertions, and what would count as a
-failure. The default drive is offline and deterministic.
+`eval-mock` is documented inside `features/assess-mock.md`; there is no separate
+`features/eval-mock.md`. Each feature file lists the exact command, expected exit, assertions,
+and what would count as a failure. The default drive is offline and deterministic.

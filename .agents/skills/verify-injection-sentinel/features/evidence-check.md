@@ -10,8 +10,8 @@ node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --str
 git diff --check
 ```
 
-Expected exit: 0 for each (the `--help` exit may be 1 if the checker treats help as usage; the
-driver checks that help text is printed instead of asserting exit 0).
+Expected exit: 0 for each (`node enforce/evidence-check.mjs --help` prints usage and exits 2;
+the driver checks that the usage text is printed instead of asserting exit 0).
 
 Assertions:
 
