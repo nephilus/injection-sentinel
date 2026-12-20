@@ -1,0 +1,4 @@
+FAIL: missing or empty "## Finish condition" section
+FAIL: command not found on PATH: evidence-check.mjs
+FAIL: verifier verdict is not pass: pending
+FAIL: missing or empty "## Deferrals" section (write "none — <reason>" if nothing is deferred)

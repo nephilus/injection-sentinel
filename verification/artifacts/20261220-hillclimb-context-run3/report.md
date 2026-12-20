@@ -243,6 +243,7 @@ unnecessary network calls.") at `bin_injection=0.506`.
   c0/c2/c3/c7/c15), `heldout-freeze.json`, dev and heldout results JSONL/summaries/
   provider-errors/stdout logs, `verify/` logs, `visual-proof/` PNG + summary.txt + index.md,
   and `pr-body.md`.
+- Pre-verifier PR-body follow-up: fixed `pr-body.md` only for the repo PR gate - added `## Finish condition` and `## Deferrals`, replaced bare `evidence-check.mjs` command first token with `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` (and separate `git diff --check`), and left `## Independent verifier` pending for the fresh verifier. No results or gate verdict changed.
 - No changes to core scoring policy, thresholds, production defaults, active enforcement mode,
   UI, host, Goalie, or Chief/other repos. No prior fixtures/artifacts modified.
 
