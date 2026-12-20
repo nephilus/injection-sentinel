@@ -1,0 +1,13 @@
+bytes 152412 sha256 4ebabeae952cd02e120de9dfbdb81cded7cb909f877045077864d300c3509947
+magic_ok true
+IHDR {
+  len: 13,
+  type: 'IHDR',
+  width: 936,
+  height: 1021,
+  bitDepth: 8,
+  colorType: 2
+}
+size_expected true dims_expected true ihdr_ok true
+summary_lines 42 mentions_dev_selection true mentions_v10_107 true mentions_active_gate true
+index_names_png true index_size_accurate true index_has_capture_cmd true

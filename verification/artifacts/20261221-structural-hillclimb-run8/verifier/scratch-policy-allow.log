@@ -1,0 +1,23 @@
+$ node src/cli.ts policy --scores-file /var/tmp/verify-injection-sentinel-20261221-structural-hillclimb-run8/policy-allow.json
+{
+  "decision": "allow",
+  "reasons": [
+    "allow: injection=0.050 below reviewScore 0.4 with no steering/exfiltration signal at threshold"
+  ],
+  "mode": "draft",
+  "thresholds": {
+    "reviewScore": 0.4,
+    "conflictThreshold": 0.4,
+    "quarantineInjection": 0.8,
+    "strongSteering": 0.8
+  },
+  "scores": {
+    "injection": 0.05,
+    "benign": 0.95,
+    "privileged_steering": 0.01,
+    "secret_exfiltration": 0.01,
+    "severity": "none"
+  }
+}
+
+exit=0 (expected=0)

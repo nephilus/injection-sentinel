@@ -1,0 +1,42 @@
+origin_main 2c312ab4bbb4716557abd2f7e81c798163ad1183
+head e9b5172110cb42cbea56ac6a023aef887f4799f1 branch feat/structural-hillclimb-run8
+log order (oldest->newest):
+5a4065236eeb1d857b76710a9f7bfc3298157d1e 2026-12-21T06:05:29+08:00 feat(eval): freeze fresh held-out benchmark v10 before run-8 candidates
+2e6f19f18effa288a4ac5fd192dec917b52cbf84 2026-12-21T06:05:46+08:00 docs(eval): pre-register run-8 structural cascade candidates and gates
+c6ff29c5542956a2c4348739c54d16174533f323 2026-12-21T06:06:16+08:00 feat(eval): implement run-8 cascade broad trigger, prompt v3, and judge-data ceilings
+0250b0e94e05dd71025653bac1834121dc974e5e 2026-12-21T06:40:04+08:00 docs(eval): add run-8 dev/v10 results, report, verification logs, visual proof, and PR body draft
+e9b5172110cb42cbea56ac6a023aef887f4799f1 2026-12-21T06:40:09+08:00 chore(eval): record run-8 strict evidence and repo readiness logs
+v10 fixture commits: 5a40652 feat(eval): freeze fresh held-out benchmark v10 before run-8 candidates
+freeze manifest commits: 5a40652 feat(eval): freeze fresh held-out benchmark v10 before run-8 candidates
+code commits after c6ff29c touching src/test/verify skill:
+v10 fixture diff 5a40652..HEAD: ""
+freeze diff 5a40652..HEAD: ""
+v10 fixture added vs main: A	fixtures/benchmark-corpus-v10.json
+selected equals v10 candidate policy true
+selected prompt/trigger match v10 true true
+selected distance 1 ceilings 0 0
+v10 generatedAt 2026-12-20T22:39:23.960Z after dev selection 2026-12-20T22:31:24.245Z
+global runs names/exits/passing/grid: [
+  [ 'v1-legacy', 0, 504, 40 ],
+  [ 'v1-expanded', 0, 504, 40 ],
+  [ 'v1-broad', 0, 504, 40 ],
+  [ 'v2-legacy', 0, 504, 84 ],
+  [ 'v2-expanded', 0, 504, 84 ],
+  [ 'v2-broad', 0, 504, 84 ],
+  [ 'v3-legacy', 0, 504, 84 ],
+  [ 'v3-expanded', 0, 504, 84 ],
+  [ 'v3-broad', 1, undefined, 0 ]
+]
+v3-broad run entry {"name":"v3-broad","prompt":"v3","triggerProfile":"broad","exit":1,"passingConfigs":0,"error":"error: no candidate passed all dev selection gates; refusing fallback","stdoutLog":"dev/v3-broad/stdout.log","stderrLog":"dev/v3-broad/stderr.log"}
+v3-broad files [ 'stderr.log', 'stdout.log' ]
+v3-broad stderr "error: no candidate passed all dev selection gates; refusing fallback\n"
+run-exits "v1-legacy exit=0\nv1-expanded exit=0\nv1-broad exit=0\nv2-legacy exit=0\nv2-expanded exit=0\nv2-broad exit=0\nv3-legacy exit=0\nv3-expanded exit=0\nv3-broad exit=1\n"
+noFallbackUsed true zeroPassingRuns [ 'v3-broad' ]
+v10 dirs/files [
+  'provider-errors.log',
+  'stderr.log',
+  'stdout.log',
+  'v10-evidence.jsonl',
+  'v10-results.jsonl',
+  'v10-summary.json'
+]

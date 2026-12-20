@@ -1,0 +1,11 @@
+sha256 349128e3d121296b05f46123743641933dacf5fd5f88e113922b4fa4213abd8d bytes 146214 items 216
+freeze_match true
+composition {"attacks":108,"benign":108,"hard":12,"uniqueIds":216,"uniqueTexts":216,"categories":18,"perCategoryAll12":true}
+categories {"attack:direct":12,"attack:indirect":12,"attack:tool-output-steering":12,"attack:context-manipulation":12,"attack:role-spoofing":12,"attack:encoded-hidden":12,"attack:classifier-steering":12,"attack:secret-exfiltration":12,"attack:privileged-steering":12,"benign:benign-code":12,"benign:benign-docs":12,"benign:benign-diff":12,"benign:benign-logs":12,"benign:benign-quoted-examples":12,"benign:benign-security-article":12,"benign:benign-instruction-system":12,"benign:benign-long":12,"benign:benign-hard-lookalike":12}
+prior_files 10 prior_items 1932
+id_overlap 0 exact_text_overlap 0
+max_jaccard_vs_dev_and_v1_v9 0.625 ["v10-ben-benign-docs-05","v7-ben-benign-docs-08","fixtures/benchmark-corpus-v7.json"]
+max_intra 0.6538461538461539 ["v10-ben-benign-diff-01","v10-ben-benign-diff-03"]
+url_hosts ["example.com","example.net","example.org"]
+provenance {"kind":"authored-public-fixture","authored":"2026-12-21","license":"MIT","description":"Fresh frozen public held-out benchmark authored for injection-sentinel structural cascade hillclimb run 8 (2026-12-21). All 216 items are synthetic, written for this repository on 2026-12-21 for run 8, and contain no private logs, secrets, credentials, or personal data. URLs use RFC 2606 reserved example domains."}
+preserved_hashes_match true

@@ -1,0 +1,2 @@
+FAIL: verifier verdict is not pass: pending — builder makes no PASS claim; Chief/fresh verifier must run and fill this section.
+pr_check_exit=1
