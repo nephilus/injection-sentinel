@@ -1,0 +1,8 @@
+path verification/artifacts/20261221-structural-hillclimb-run7/visual-proof/report-summary.png
+bytes 136053
+magic_ok True
+first_chunk IHDR len 13
+ihdr_width 936 ihdr_height 889 bit_depth 8 color_type 2 compression 0 filter 0 interlace 0
+ihdr_crc_ok True
+complete_chunks True last_chunk IEND chunk_count 20
+PASS png magic/IHDR/size/IEND
