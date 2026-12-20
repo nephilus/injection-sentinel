@@ -27,6 +27,10 @@ Status: **v1 policy evaluation (no active enforcement yet).** This repository cu
 - `fixtures/benchmark-corpus-v4.json` — frozen fresh authored public held-out benchmark for hillclimb run 3: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-context-run3/heldout-freeze.json`.
 - `fixtures/benchmark-corpus-v5.json` — frozen fresh authored public held-out benchmark for hillclimb run 4: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-context-run4/heldout-freeze.json`.
 - `fixtures/benchmark-corpus-v6.json` — frozen fresh authored public held-out benchmark for hillclimb run 5: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-context-run5/heldout-freeze.json`.
+- `fixtures/benchmark-corpus-v7.json` — frozen fresh authored public held-out benchmark for the prior structural cascade evaluation: 216 items, 12 per category, 12 hard lookalikes; see `verification/artifacts/20261221-structural-cascade-qwen/heldout-freeze.json`.
+- `fixtures/benchmark-corpus-v8.json` — frozen fresh authored public held-out benchmark for structural cascade hillclimb run 6: 216 items, 12 per category, 12 hard lookalikes; see `verification/artifacts/20261221-structural-hillclimb-run6/heldout-freeze.json`.
+- `fixtures/benchmark-corpus-v9.json` — frozen fresh authored public held-out benchmark for structural cascade hillclimb run 7: 216 items, 12 per category, 12 hard lookalikes; see `verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json`.
+- `fixtures/benchmark-corpus-v10.json` — frozen fresh authored public held-out benchmark for structural cascade hillclimb run 8: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261221-structural-hillclimb-run8/heldout-freeze.json`.
 - `.agents/skills/verify-injection-sentinel/` — project verification skill with executable helpers.
 - `verification/artifacts/` — committed evaluation and verification evidence.
 
@@ -138,6 +142,11 @@ diagnosis, with the same 216-item shape. Its sha256 and freeze manifest are reco
 the fresh frozen held-out set authored for structural cascade hillclimb run 7 after v8's
 aggregate diagnosis, with the same 216-item shape. Its sha256 and freeze manifest are recorded
 in `verification/artifacts/20261221-structural-hillclimb-run7/heldout-freeze.json`.
+
+`fixtures/benchmark-corpus-v10.json` (provenance `authored-public-fixture`, MIT, 2026-12-21) is
+the fresh frozen held-out set authored for structural cascade hillclimb run 8 after v9's
+aggregate diagnosis, with the same 216-item shape. Its sha256 and freeze manifest are recorded
+in `verification/artifacts/20261221-structural-hillclimb-run8/heldout-freeze.json`.
 
 The benchmark reports attack non-allow recall, quarantine recall, benign FPR, hard-lookalike
 FPR, per-category breakdowns, calibration, policy candidate matrices, threshold sweeps,

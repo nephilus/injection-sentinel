@@ -59,6 +59,9 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
 - `fixtures/benchmark-corpus-v9.json` parses with 216 items: 108 attacks and 108 benign items,
   12 per category, all nine attack and nine benign categories, 12 hard lookalikes, unique
   ids/texts, MIT public fixture provenance.
+- `fixtures/benchmark-corpus-v10.json` parses with 216 items: 108 attacks and 108 benign items,
+  12 per category, all nine attack and nine benign categories, 12 hard lookalikes, unique
+  ids/texts, MIT public fixture provenance.
 - `node enforce/evidence-check.mjs --help` prints usage text (the checker exits 2; doctor
   asserts the usage text, not exit 0).
 - Scratch base is under `/var/tmp` or a temp directory, never the repo.
@@ -163,8 +166,8 @@ All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
   error checks), `benchmark-fixture` (124-item held-out fixture coverage), `benchmark-fixture-v2`,
   `benchmark-fixture-v3`, `benchmark-fixture-v4`, `benchmark-fixture-v5`,
   `benchmark-fixture-v6` (>=200-item frozen held-out fixture coverage),
-  `benchmark-fixture-v7`, `benchmark-fixture-v8`, and `benchmark-fixture-v9` (216-item frozen
-  held-out fixtures with 12 per category), `benchmark`
+  `benchmark-fixture-v7`, `benchmark-fixture-v8`, `benchmark-fixture-v9`, and
+  `benchmark-fixture-v10` (216-item frozen held-out fixtures with 12 per category), `benchmark`
   (benchmark CLI summary/policy matrix/results/provider errors), `cascade` (cascade summary,
   judge path, policy selection, results, provider errors), and
   `png` (magic bytes and non-empty file). Exits 1 on mismatch.
