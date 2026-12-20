@@ -30,8 +30,8 @@ Additive fixture, test/check/doctor/docs coverage, and evidence artifacts only; 
 - visual: `verification/artifacts/20261220-hillclimb-context-run3/visual-proof/heldout-v4-summary.png` — rendered terminal proof from committed result JSONs (936x955 PNG, 148,761 bytes; index alongside).
 
 ## Independent verifier
-- agent/session: pending fresh verifier (branch commits only; rerun listener drives outside nono)
-- verdict: pending — fresh verifier must fill actual pass/fail after verification
+- agent/session: fresh independent verifier, omp session 01a293d7-c4c6-71c2-825a-eeef822058bb (did not write the branch)
+- verdict: PASS — independent verification accepted honest NOT MET gate; 6/6 checklist areas pass, 0 fail, listener drives NOT VERIFIED inside nono; report at verification/artifacts/20261220-hillclimb-context-run3/verifier-report.md
 
 ## Deferrals
 - Fresh independent verifier verdict is pending; this builder draft intentionally leaves `## Independent verifier` verdict pending.
