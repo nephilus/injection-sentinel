@@ -5,8 +5,9 @@
 - Commits:
   - `cb2208ac7db5db73ad9037600aafe1a8815bd35d` — freeze held-out v8 fixture before candidate authoring
   - `1aa1d6ed4ab6adeadbe3dbb65f8b409926830fe8` — pre-registered run-6 cascade candidates, tests, verify-skill updates
-  - evaluation/evidence commits on the same branch add dev/v8 artifacts, report, visual proof, and verification logs
-- Final major execution HEAD: `1aa1d6ed4ab6adeadbe3dbb65f8b409926830fe8` (source for all dev/v8 and verification runs; see `git rev-parse HEAD` for final evidence-log commit)
+  - `1f47b011fa9d0b78cd79453b0ee53216cbc1764c` — dev selection, frozen v8 result, report, visual proof, verify logs
+  - final evidence-log commit on the same branch records `evidence-commits.log`, `diff-check.log`, `check-repo-ready.log`, and updated visual proof (exact final HEAD in `git rev-parse HEAD`)
+- Final major execution HEAD: `1f47b011fa9d0b78cd79453b0ee53216cbc1764c` (source for all dev/v8 and post-commit verification checks; report/visual-proof/logs are committed in the evidence follow-up)
 - Local only: no push, no PR, no merge, no promotion, no production default changes, no active enforcement.
 - Output surface unchanged: `allow` / `review` / `quarantine` only.
 - **Held-out basic gate: FAIL.** Frozen v8 attack non-allow recall fell to 103/108 (95.37%) against the >=99% held-out threshold, while benign FPR 1/108 (0.93%), hard-lookalike FPR 0/12 (0%), quoted-example FPR 1/12 (8.33%), and provider errors 0 all met their basic thresholds. **Full active gate: NOT MET** regardless (no 7-day shadow, no owner budget/sign-off, no promotion/enforcement).
@@ -156,10 +157,11 @@ Run in `/home/donomarchym/Work/injection-sentinel` after final source edits:
 | Listener protocol-bakeoff | `... drive protocol-bakeoff` | NOT VERIFIED — same EACCES (`verify/listener-drives.log`) |
 | Listener cascade | `... drive cascade` | NOT VERIFIED — same EACCES (`verify/listener-drives.log`); cascade logic covered by unit tests and real SSH smoke/dev/v8 runs |
 | Visual-proof verify drive | `... drive visual-proof` | NOT VERIFIED — depends on listener mock-eval summary absent under nono (`verify/listener-drives.log`); direct `capture-proof` PNG captured instead |
-| Evidence commits | `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` | see `verify/evidence-commits.log` (run after commit) |
-| Diff check | `git diff --check origin/main...HEAD` | see `verify/diff-check.log` (run after commit) |
-| Repo readiness | `~/.agents/skills/chief-dispatch/scripts/check-repo-ready.sh /home/donomarchym/Work/injection-sentinel --ship` | see `verify/check-repo-ready.log` (run after commit) |
-| Visual proof PNG validation | `node .agents/skills/verify-injection-sentinel/scripts/checks.mjs png verification/artifacts/20261221-structural-hillclimb-run6/visual-proof/report-summary.png` | PASS — 936×911 PNG, 140,575 bytes (`verify/capture-proof.log`) |
+| Evidence commits | `node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict` | PASS at `1f47b011` — `evidence OK` (`verify/evidence-commits.log`) |
+| Diff check | `git diff --check origin/main...HEAD` | PASS — no output, exit 0 (`verify/diff-check.log`) |
+| Repo readiness | `~/.agents/skills/chief-dispatch/scripts/check-repo-ready.sh /home/donomarchym/Work/injection-sentinel --ship` | PASS — `READY: ... (ship mode)`, 3 commits ahead, strict evidence resolves (`verify/check-repo-ready.log`) |
+| Visual proof PNG validation | `node .agents/skills/verify-injection-sentinel/scripts/checks.mjs png verification/artifacts/20261221-structural-hillclimb-run6/visual-proof/report-summary.png` | PASS — 936×933 PNG, 148,542 bytes (`verify/capture-proof.log`) |
+| PR body evidence check | `node enforce/evidence-check.mjs pr --repo . --body .../pr-body.md` | shape/visual/artifacts resolve; only expected pending independent-verifier verdict fails (builder makes no PASS claim) |
 
 No secrets, raw provider payloads, or PII were committed; provider key was read remotely in memory only. No nono bypass, privileged test, host change, or other-repo edit occurred.
 

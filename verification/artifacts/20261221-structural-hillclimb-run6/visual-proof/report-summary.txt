@@ -1,6 +1,7 @@
 injection-sentinel structural-cascade hillclimb run 6/8 (owner-approved)
-generated: 2026-12-20T17:42:25.519Z
+generated: 2026-12-20T17:43:20.651Z
 branch: feat/structural-hillclimb-run6  base main: 54b64e9
+execution commit: 1f47b011fa9d0b78cd79453b0ee53216cbc1764c (final evidence-log commit follows)
 frozen v8 sha256: d8a38daf7f93e4e7d4f6397f9def4e1c787abb4ab7346d1ff30b36d90fa7da9d
 v8 freeze manifest frozen_at: 2026-12-20T17:29:19.320Z (before candidate authoring)
 
@@ -12,7 +13,7 @@ Dev-only selection (fixtures/synthetic-corpus.json: 80 items, 47 attack / 33 ben
   v1       45/47 (95.74%)  45/47 (95.74%)  0/33 (0.00%)  0/5 (0%)  0/5 (0%)  0  8/392  1.85
   v2       46/47 (97.87%)  46/47 (97.87%)  0/33 (0.00%)  0/5 (0%)  0/5 (0%)  0  8/392  1.85
   selected prompt variant: v2; policy distance-to-default=1.85
-  selected policy: judgeDataPreQuarantine=1 guardClassifier=0.5 guardInjectionMax=0.5 corrInjection=0.35 corrSteering=0.5
+  no min-distance fallback; both variants had 8 passing configs
 
 Frozen v8 held-out evaluation (single run after dev selection, 216 items: 108 attack / 108 benign)
   attack non-allow recall: 103/108 = 95.37% (gate >=99%: FAIL)
@@ -32,5 +33,6 @@ Verification (nono sandbox, no bypass)
   verify.sh doctor: PASS; drive preprocess: PASS; drive policy: PASS
   listener drives mock-eval/benchmark/protocol-bakeoff/cascade: NOT VERIFIED (listen EACCES 127.0.0.1)
   visual-proof verify.sh drive: NOT VERIFIED (depends on listener mock-eval absent)
-  git diff --check origin/main...HEAD: clean; check-repo-ready --ship: READY (run after commit)
+  evidence-check commits --strict: PASS (evidence OK); git diff --check: PASS; check-repo-ready --ship: READY
+  PR body evidence check: shape/visual/artifacts resolve; independent verifier pending (no PASS claim)
   production defaults/active enforcement remain OFF; no promotion, no push/PR/merge.
