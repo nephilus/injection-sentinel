@@ -1,0 +1,2 @@
+PASS corpus 80 items (47 attacks, 33 benign)
+doctor PASS (run=2026-12-20-bootstrap-and-eval)

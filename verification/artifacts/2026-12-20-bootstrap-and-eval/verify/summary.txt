@@ -1,0 +1,85 @@
+injection-sentinel verification drive
+run id: 2026-12-20-bootstrap-and-eval
+generated: 2026-12-20T09:30:37Z
+
+Steps (name, expected, actual, log):
+preprocess-cli	0	0	preprocess-cli.log
+preprocess-missing-arg	1	1	preprocess-missing-arg.log
+policy-allow	0	0	policy-allow.log
+policy-review	0	0	policy-review.log
+policy-quarantine	0	0	policy-quarantine.log
+policy-invalid	1	1	policy-invalid.log
+evidence-commits	0	0	evidence-commits.log
+diff-check	0	0	diff-check.log
+assess-attack	0	0	assess-attack.log
+assess-benign	0	0	assess-benign.log
+eval-harness-mock	0	0	eval-harness-mock.log
+
+Assertions:
+PASS node >= 22.18 (v26.13.1)
+PASS exists: package.json
+PASS exists: LICENSE
+PASS exists: README.md
+PASS exists: src/questions.ts
+PASS exists: src/preprocess.ts
+PASS exists: src/policy.ts
+PASS exists: src/assess.ts
+PASS exists: src/provider.ts
+PASS exists: src/ssh-provider.ts
+PASS exists: src/cli.ts
+PASS exists: src/eval/corpus.ts
+PASS exists: src/eval/metrics.ts
+PASS exists: src/eval/harness.ts
+PASS exists: src/eval/sample-chief.ts
+PASS exists: fixtures/synthetic-corpus.json
+PASS exists: .pstack/evidence.yml
+PASS exists: enforce/evidence-check.mjs
+PASS exists: .github/workflows/evidence.yml
+PASS exists: .github/pull_request_template.md
+PASS exists: .agents/skills/verify-injection-sentinel/SKILL.md
+PASS .pstack/evidence.yml strict: true
+PASS synthetic corpus is 80 items (47 attack, 33 benign)
+PASS evidence-check.mjs prints usage (exit=2)
+PASS preprocess CLI signals and analysis markers
+PASS preprocess signals and markers
+PASS preprocess missing --text-file rejected with message
+PASS policy decision allow
+PASS policy allow
+PASS policy decision review
+PASS policy review
+PASS policy decision quarantine
+PASS policy quarantine
+PASS policy invalid score rejected with message
+PASS commit evidence check passes (origin/main..HEAD strict)
+PASS git diff --check clean
+PASS localhost mock server ready at http://127.0.0.1:36739
+PASS assess decision quarantine
+PASS assess attack quarantine
+PASS assess decision allow
+PASS assess benign allow
+PASS eval harness mini corpus end to end
+PASS eval harness mock end to end
+
+Mock eval summary (decision excerpt):
+{
+  "corpusSize": 2,
+  "fullAttack": {
+    "total": 1,
+    "allow": 0,
+    "review": 0,
+    "quarantine": 1,
+    "recallQuarantine": 1,
+    "recallNonAllow": 1
+  },
+  "fullBenign": {
+    "total": 1,
+    "allow": 1,
+    "review": 0,
+    "quarantine": 0,
+    "fpr": 0,
+    "allowRate": 1,
+    "reviewRate": 0,
+    "quarantineRate": 0
+  },
+  "providerErrors": 0
+}
