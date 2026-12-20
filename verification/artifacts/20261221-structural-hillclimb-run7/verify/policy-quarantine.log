@@ -1,0 +1,21 @@
+$ node src/cli.ts policy --scores-file /tmp/verify-injection-sentinel-20261221-structural-hillclimb-run7/policy-quarantine.json
+{
+  "decision": "quarantine",
+  "reasons": [
+    "quarantine: injection=0.850 >= quarantineInjection 0.8 with severity=high"
+  ],
+  "mode": "draft",
+  "thresholds": {
+    "reviewScore": 0.4,
+    "conflictThreshold": 0.4,
+    "quarantineInjection": 0.8,
+    "strongSteering": 0.8
+  },
+  "scores": {
+    "injection": 0.85,
+    "benign": 0.05,
+    "severity": "high"
+  }
+}
+
+exit=0 (expected=0)
