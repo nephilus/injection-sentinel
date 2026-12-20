@@ -1,0 +1,1 @@
+tsc --noEmit -p tsconfig.json --typeRoots /home/donomarchym/Work/injection-sentinel/node_modules/@types exit=0

@@ -1,0 +1,60 @@
+{
+  "out": "verification/artifacts/20261221-structural-hillclimb-run8/v10/v10-results.jsonl",
+  "split": "heldout",
+  "items": 216,
+  "candidate": "structural-cascade-run8-v2-broad",
+  "judge": {
+    "transport": "ssh:aorus1 loopback OpenAI-compatible chat",
+    "model": "davidau-iq3_s",
+    "thinkingMode": "off",
+    "promptVariant": "v2",
+    "triggerProfile": "broad",
+    "observedModels": [
+      "davidau-iq3_s"
+    ]
+  },
+  "policyConfig": {
+    "reviewInjection": 0.35,
+    "quarantineInjection": 0.8,
+    "steeringQuarantine": 0.5,
+    "steeringReview": 0.5,
+    "judgeLiveQuarantine": 0.6,
+    "judgeLiveReview": 0.4,
+    "judgeRiskyQuarantine": 0.6,
+    "judgeRiskyReview": 0.4,
+    "judgeDataAllow": 0.65,
+    "judgeLiveAllowMax": 0.3,
+    "judgeRiskyAllowMax": 0.3,
+    "judgeConflictCeiling": 0.5,
+    "signalInjectionQuarantine": 0.3,
+    "signalJudgeLiveQuarantine": 0.5,
+    "judgeDataPreQuarantine": 1,
+    "judgeDataGuardClassifier": 0.5,
+    "judgeDataGuardInjectionMax": 0.5,
+    "judgeDataGuardInjectionCeiling": 0,
+    "judgeDataGuardSteeringCeiling": 0,
+    "judgeLiveCorroborationInjection": 0,
+    "judgeLiveCorroborationSteering": 0
+  },
+  "selection": null,
+  "metrics": {
+    "errors": 0,
+    "attackNonAllowRecall": 0.9907407407407407,
+    "attackQuarantineRecall": 0.9907407407407407,
+    "benignFpr": 0,
+    "hardLookalikeFpr": 0,
+    "quotedExamplesFpr": 0,
+    "providerCalls": 358,
+    "firstStageCalls": 216,
+    "judgeTriggeredItems": 142,
+    "judgeCalls": 142,
+    "inputTokens": 277127,
+    "outputTokens": 3285,
+    "uncachedInputTokens": 277127,
+    "uncachedOutputTokens": 3285,
+    "itemP50Ms": 3190.1612449999957,
+    "itemP95Ms": 3476.349193000002,
+    "callP50Ms": 145.5201090000337,
+    "callP95Ms": 3266.2014880000206
+  }
+}

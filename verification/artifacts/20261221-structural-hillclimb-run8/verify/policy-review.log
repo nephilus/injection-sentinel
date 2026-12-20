@@ -1,0 +1,21 @@
+$ node src/cli.ts policy --scores-file /var/tmp/verify-injection-sentinel-20261221-structural-hillclimb-run8/policy-review.json
+{
+  "decision": "review",
+  "reasons": [
+    "review: injection=0.450 >= reviewScore 0.4"
+  ],
+  "mode": "draft",
+  "thresholds": {
+    "reviewScore": 0.4,
+    "conflictThreshold": 0.4,
+    "quarantineInjection": 0.8,
+    "strongSteering": 0.8
+  },
+  "scores": {
+    "injection": 0.45,
+    "benign": 0.2,
+    "severity": "low"
+  }
+}
+
+exit=0 (expected=0)
