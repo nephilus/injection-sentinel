@@ -7,6 +7,7 @@
 | `assess-mock` | `src/cli.ts assess` over HTTP provider | `drive mock-eval` | real CLI JSON for attack (quarantine) and benign (allow) against localhost mock |
 | `eval-mock` | `src/eval/harness.ts` end to end | `drive mock-eval` | `eval-summary.json`, `eval-results.jsonl`, `provider-errors.log` for a 2-item mini corpus |
 | `benchmark` | `src/eval/benchmark.ts` held-out benchmark and policy matrix | `drive benchmark` | `benchmark-summary.json`, `benchmark-results.jsonl`, `provider-errors.log` for `fixtures/benchmark-corpus.json` over the localhost mock |
+| `protocol-bakeoff` | `src/eval/protocol.ts` / `src/eval/protocol-bakeoff.ts` binary yes/no protocol and candidate runner | `drive protocol-bakeoff` | `bakeoff-summary.json`, `bakeoff-results.jsonl`, `provider-errors.log` for 4 protocols on the mini corpus over the localhost mock; live commands in `features/protocol-bakeoff.md` |
 | `evidence-check` | `enforce/evidence-check.mjs`, `git diff --check` | `drive evidence-check` | commit evidence and whitespace checks exit 0 |
 | `visual-proof` | pstack terminal capture | `drive visual-proof` | rendered PNG under `verification/artifacts/<RUN_ID>/visual-proof/` |
 | `live-eval` (optional) | SSH + local Clef on aorus1 + full corpus | see `features/live-eval.md` | manifest and report under `verification/artifacts/<RUN_ID>/`; eval summary, results, and provider errors under `eval-live/` |

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { QUESTION_SPECS, getQuestionSpecs } from "./questions.ts";
+import { QUESTION_SPECS, selectQuestionSpecs } from "./questions.ts";
+import type { QuestionSpec } from "./questions.ts";
 import type { ProviderAnswer, ProviderRequest, DecisionProvider } from "./provider-types.ts";
 import type { QuestionId, QuestionScores, Severity, Technique } from "./types.ts";
 import {
@@ -19,12 +20,22 @@ export function buildSystemOnePayload(
   request: ProviderRequest,
   model: string = DEFAULT_MODEL,
 ): Record<string, unknown> {
-  const ids = request.questionIds ?? QUESTION_IDS;
+  const specs = request.questionSpecs ?? QUESTION_SPECS;
+  const ids =
+    request.questionIds ??
+    (request.questionSpecs ? Object.keys(request.questionSpecs) : QUESTION_IDS);
   return {
     model,
     state: request.state,
-    questions: getQuestionSpecs(ids),
+    questions: selectQuestionSpecs(ids, specs),
   };
+}
+
+function requestIds(request: ProviderRequest): readonly string[] {
+  return (
+    request.questionIds ??
+    (request.questionSpecs ? Object.keys(request.questionSpecs) : QUESTION_IDS)
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -32,10 +43,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseAnswer(
-  questionId: QuestionId,
+  questionId: string,
+  spec: QuestionSpec,
   answer: unknown,
 ): number | string {
-  const spec = QUESTION_SPECS[questionId];
   if (!isRecord(answer)) {
     throw new ProviderError("validation", `answer for '${questionId}' must be an object`);
   }
@@ -93,9 +104,11 @@ function parseAnswer(
 
 export function parseSystemOneResponse(
   raw: unknown,
-  requestedIds: readonly QuestionId[] = QUESTION_IDS,
+  requestedIds: readonly string[] = QUESTION_IDS,
+  specs: Record<string, QuestionSpec> = QUESTION_SPECS,
 ): {
   answers: QuestionScores;
+  rawAnswers: Record<string, number | string>;
   usage: { inputTokens: number; outputTokens: number };
   responseId: string;
   providerModel: string;
@@ -109,11 +122,17 @@ export function parseSystemOneResponse(
     throw new ProviderError("validation", "response is missing answers object");
   }
   const scores: QuestionScores = {};
+  const rawAnswers: Record<string, number | string> = {};
   for (const id of requestedIds) {
     if (!(id in answersRaw)) {
       throw new ProviderError("validation", `response is missing answer for '${id}'`);
     }
-    const parsed = parseAnswer(id, answersRaw[id]);
+    const spec = specs[id];
+    if (!spec) {
+      throw new ProviderError("validation", `no question spec for '${id}'`);
+    }
+    const parsed = parseAnswer(id, spec, answersRaw[id]);
+    rawAnswers[id] = parsed;
     if (id === "technique") {
       scores.technique = parsed as Technique;
     } else if (id === "severity") {
@@ -121,8 +140,8 @@ export function parseSystemOneResponse(
         throw new ProviderError("validation", `invalid severity '${String(parsed)}'`);
       }
       scores.severity = parsed as Severity;
-    } else {
-      scores[id] = parsed as number;
+    } else if (SCORE_QUESTION_IDS.includes(id as (typeof SCORE_QUESTION_IDS)[number])) {
+      scores[id as (typeof SCORE_QUESTION_IDS)[number]] = parsed as number;
     }
   }
   if (scores.technique !== undefined && !(TECHNIQUES as readonly string[]).includes(scores.technique)) {
@@ -142,6 +161,7 @@ export function parseSystemOneResponse(
   const providerModel = typeof raw["model"] === "string" ? raw["model"] : "";
   return {
     answers: scores,
+    rawAnswers,
     usage: { inputTokens, outputTokens },
     responseId,
     providerModel,
@@ -211,11 +231,12 @@ export class HttpClefProvider implements DecisionProvider {
     } catch {
       throw new ProviderError("invalid-json", "provider returned invalid JSON");
     }
-    const ids = request.questionIds ?? QUESTION_IDS;
-    const result = parseSystemOneResponse(parsed, ids);
+    const ids = requestIds(request);
+    const result = parseSystemOneResponse(parsed, ids, request.questionSpecs ?? QUESTION_SPECS);
     const latencyMs = performance.now() - started;
     return {
       answers: result.answers,
+      rawAnswers: result.rawAnswers,
       usage: result.usage,
       responseId: result.responseId,
       providerModel: result.providerModel,
@@ -250,9 +271,18 @@ export class CachingProvider implements DecisionProvider {
   }
 
   async query(request: ProviderRequest): Promise<ProviderAnswer> {
-    const ids = request.questionIds ?? QUESTION_IDS;
+    const ids = requestIds(request);
     const key = createHash("sha256")
-      .update(JSON.stringify({ model: this.model, ids, state: request.state }))
+      .update(
+        JSON.stringify({
+          model: this.model,
+          ids,
+          state: request.state,
+          ...(request.questionSpecs !== undefined
+            ? { questionSpecs: request.questionSpecs }
+            : {}),
+        }),
+      )
       .digest("hex");
     const cached = this.cache.get(key);
     if (cached) {

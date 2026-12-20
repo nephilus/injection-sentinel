@@ -107,9 +107,20 @@ export const QUESTION_SPECS: QuestionSpecs = {
 };
 
 export function getQuestionSpecs(ids: readonly QuestionId[]): Record<string, QuestionSpec> {
+  return selectQuestionSpecs(ids, QUESTION_SPECS);
+}
+
+export function selectQuestionSpecs(
+  ids: readonly string[],
+  specs: Record<string, QuestionSpec> = QUESTION_SPECS,
+): Record<string, QuestionSpec> {
   const out: Record<string, QuestionSpec> = {};
   for (const id of ids) {
-    out[id] = QUESTION_SPECS[id];
+    const spec = specs[id];
+    if (!spec) {
+      throw new Error(`Unknown question id: ${id}`);
+    }
+    out[id] = spec;
   }
   return out;
 }

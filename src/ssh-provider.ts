@@ -7,8 +7,9 @@ import {
   parseSystemOneResponse,
 } from "./provider.ts";
 import type { DecisionProvider, ProviderAnswer, ProviderRequest } from "./provider-types.ts";
+import { QUESTION_SPECS } from "./questions.ts";
+import type { QuestionSpec } from "./questions.ts";
 import { QUESTION_IDS, ProviderError } from "./types.ts";
-import type { QuestionId } from "./types.ts";
 
 const REMOTE_SCRIPT = `import json, subprocess, sys, time, urllib.request, urllib.error
 
@@ -69,7 +70,8 @@ export interface SshProviderOptions {
 
 interface PendingRequest {
   requestId: number;
-  ids: readonly QuestionId[];
+  ids: readonly string[];
+  specs: Record<string, QuestionSpec> | undefined;
   started: number;
   resolve: (answer: ProviderAnswer) => void;
   reject: (error: Error) => void;
@@ -192,9 +194,10 @@ export class SshClefProvider implements DecisionProvider {
       return;
     }
     try {
-      const parsed = parseSystemOneResponse(raw, pending.ids);
+      const parsed = parseSystemOneResponse(raw, pending.ids, pending.specs ?? QUESTION_SPECS);
       pending.resolve({
         answers: parsed.answers,
+        rawAnswers: parsed.rawAnswers,
         usage: parsed.usage,
         responseId: parsed.responseId,
         providerModel: parsed.providerModel,
@@ -216,7 +219,9 @@ export class SshClefProvider implements DecisionProvider {
     if (this.closing) {
       return Promise.reject(new ProviderError("transport", "ssh provider is closing"));
     }
-    const ids = request.questionIds ?? QUESTION_IDS;
+    const ids =
+      request.questionIds ??
+      (request.questionSpecs ? Object.keys(request.questionSpecs) : QUESTION_IDS);
     const payload = JSON.stringify(buildSystemOnePayload(request, this.model));
     return new Promise<ProviderAnswer>((resolve, reject) => {
       const requestId = this.nextRequestId++;
@@ -227,6 +232,7 @@ export class SshClefProvider implements DecisionProvider {
       this.pending.push({
         requestId,
         ids,
+        specs: request.questionSpecs,
         started: performance.now(),
         resolve,
         reject,
