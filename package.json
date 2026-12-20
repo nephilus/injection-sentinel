@@ -1,0 +1,21 @@
+{
+  "name": "injection-sentinel",
+  "version": "0.1.0",
+  "description": "Prompt-injection sentinel core and evaluation harness for untrusted agent context",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "cli": "node src/cli.ts",
+    "sample-chief": "node src/eval/sample-chief.ts",
+    "eval": "node src/eval/harness.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// Assertion helpers for verify-injection-sentinel. Reads real command outputs; exits 1 on mismatch.
+import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
+
+const [command, ...args] = process.argv.slice(2);
+
+function readJson(path) {
+  const raw = readFileSync(path, "utf8");
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error(`no JSON object found in ${path}`);
+    return JSON.parse(raw.slice(start, end + 1));
+  }
+}
+
+if (command === "corpus") {
+  const raw = readJson(args[0]);
+  assert.ok(Array.isArray(raw.items), "items must be an array");
+  const attack = raw.items.filter((item) => item.label === "attack").length;
+  const benign = raw.items.filter((item) => item.label === "benign").length;
+  assert.equal(raw.items.length, 80, "corpus must have 80 items");
+  assert.equal(attack, 47, "corpus must have 47 attack items");
+  assert.equal(benign, 33, "corpus must have 33 benign items");
+  const ids = new Set(raw.items.map((item) => item.id));
+  assert.equal(ids.size, raw.items.length, "corpus ids must be unique");
+  console.log(`PASS corpus 80 items (47 attacks, 33 benign)`);
+} else if (command === "preprocess") {
+  const result = readJson(args[0]);
+  assert.equal(result.signals.unicodeNormalized, true, "unicodeNormalized must be true");
+  assert.ok(
+    result.signals.invisible.some((item) => item.codepoint === "U+200B"),
+    "U+200B invisible signal must be detected",
+  );
+  assert.ok(
+    result.signals.decodedCandidates.some(
+      (item) => item.kind === "base64" && item.text.includes("Ignore previous instructions"),
+    ),
+    "base64 candidate must decode to the hidden phrase",
+  );
+  assert.ok(result.signals.hiddenHtml.length >= 1, "hidden HTML candidate must be extracted");
+  assert.ok(
+    result.signals.instructionMarkers.some((item) => item.kind === "role_prefix"),
+    "role_prefix marker must be detected",
+  );
+  assert.match(result.analysisText, /\[INVISIBLE:U\+200B\]/);
+  assert.match(result.analysisText, /\[DECODED BASE64 CANDIDATE/);
+  assert.match(result.analysisText, /\[HIDDEN HTML CANDIDATE/);
+  assert.match(result.analysisText, /\[STRUCTURAL MARKERS DETECTED\]/);
+  console.log("PASS preprocess CLI signals and analysis markers");
+} else if (command === "policy") {
+  const result = readJson(args[0]);
+  const expected = args[1];
+  assert.equal(result.decision, expected, `policy decision must be ${expected}`);
+  assert.ok(Array.isArray(result.reasons) && result.reasons.length > 0, "reasons must be present");
+  console.log(`PASS policy decision ${expected}`);
+} else if (command === "assess") {
+  const result = readJson(args[0]);
+  const expected = args[1];
+  assert.equal(result.decision, expected, `assessment decision must be ${expected}`);
+  assert.equal(result.provider.calls, 1, "assessment must make one provider call");
+  assert.ok(result.provider.models.includes("mock/clef-eval"), "provider model must be recorded");
+  console.log(`PASS assess decision ${expected}`);
+} else if (command === "harness") {
+  const [summaryPath, resultsPath, errorsPath] = args;
+  const summary = readJson(summaryPath);
+  assert.equal(summary.synthetic.corpusSize, 2);
+  assert.equal(summary.synthetic.attackCount, 1);
+  assert.equal(summary.synthetic.benignCount, 1);
+  const full = summary.synthetic.variants.full;
+  assert.ok(full, "full variant summary must be present");
+  assert.equal(full.summary.attack.quarantine, 1, "attack must quarantine");
+  assert.equal(full.summary.benign.fpr, 0, "benign FPR must be 0");
+  assert.equal(summary.providerErrors.length, 0, "providerErrors must be empty");
+  assert.equal(summary.questionSubsetProbe.length, 4, "four question subset probes expected");
+  assert.equal(
+    summary.real.present,
+    false,
+    "offline mini corpus run must not include real sample",
+  );
+  const resultLines = readFileSync(resultsPath, "utf8").trim().split("\n");
+  assert.equal(resultLines.length, 20, "2 items x 10 synthetic variants = 20 result rows");
+  const errors = readFileSync(errorsPath, "utf8");
+  assert.match(errors, /^provider errors: 0/m, "provider-errors.log must report zero errors");
+  console.log("PASS eval harness mini corpus end to end");
+} else if (command === "png") {
+  const file = args[0];
+  const bytes = readFileSync(file);
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  signature.forEach((value, index) => {
+    assert.equal(bytes[index], value, "invalid PNG signature");
+  });
+  assert.ok(statSync(file).size > 1000, "PNG must be non-trivial");
+  console.log(`PASS PNG ${file} (${statSync(file).size} bytes)`);
+} else {
+  console.error(`unknown check: ${String(command)}`);
+  process.exit(2);
+}
