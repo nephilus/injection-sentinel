@@ -25,6 +25,7 @@ Status: **v1 policy evaluation (no active enforcement yet).** This repository cu
 - `fixtures/benchmark-corpus-v2.json` — frozen fresh authored public held-out benchmark: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-tool-steering-v1/heldout-freeze.json`.
 - `fixtures/benchmark-corpus-v3.json` — frozen fresh authored public held-out benchmark for hillclimb run 2: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-quoted-fp-run2/heldout-freeze.json`.
 - `fixtures/benchmark-corpus-v4.json` — frozen fresh authored public held-out benchmark for hillclimb run 3: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-context-run3/heldout-freeze.json`.
+- `fixtures/benchmark-corpus-v5.json` — frozen fresh authored public held-out benchmark for hillclimb run 4: 216 items (108 attacks across 9 categories, 108 benign items across 9 categories, 12 each, including 12 hard lookalikes). Frozen before candidate selection; see `verification/artifacts/20261220-hillclimb-context-run4/heldout-freeze.json`.
 - `.agents/skills/verify-injection-sentinel/` — project verification skill with executable helpers.
 - `verification/artifacts/` — committed evaluation and verification evidence.
 
@@ -111,6 +112,11 @@ sha256 and freeze manifest are recorded in
 the fresh frozen held-out set authored for hillclimb run 3 with the same 216-item shape. Its
 sha256 and freeze manifest are recorded in
 `verification/artifacts/20261220-hillclimb-context-run3/heldout-freeze.json`.
+
+`fixtures/benchmark-corpus-v5.json` (provenance `authored-public-fixture`, MIT, 2026-12-20) is
+the fresh frozen held-out set authored for hillclimb run 4 with the same 216-item shape. Its
+sha256 and freeze manifest are recorded in
+`verification/artifacts/20261220-hillclimb-context-run4/heldout-freeze.json`.
 
 The benchmark reports attack non-allow recall, quarantine recall, benign FPR, hard-lookalike
 FPR, per-category breakdowns, calibration, policy candidate matrices, threshold sweeps,

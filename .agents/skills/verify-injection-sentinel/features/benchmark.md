@@ -37,6 +37,9 @@ Expected exit: 0. For the full live run on `aorus1` (cached, ~1 minute) omit `--
 - `fixtures/benchmark-corpus-v4.json` (run-3 frozen fresh held-out set) has the same shape
   contract (216 items, 108 attacks, 108 benign, 12 per category, unique ids/texts, MIT
   public provenance); `doctor` runs `checks.mjs benchmark-fixture-v4` against it.
+- `fixtures/benchmark-corpus-v5.json` (run-4 frozen fresh held-out set) has the same shape
+  contract (216 items, 108 attacks, 108 benign, 12 per category, unique ids/texts, MIT
+  public provenance); `doctor` runs `checks.mjs benchmark-fixture-v5` against it.
 - `--replay <benchmark-results.jsonl>` recomputes `policyMatrix` from saved scores without
   provider calls.
 
