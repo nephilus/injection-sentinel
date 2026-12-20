@@ -6,3 +6,6 @@ policy-quarantine	0	0	policy-quarantine.log
 policy-invalid	1	1	policy-invalid.log
 evidence-commits	0	0	evidence-commits.log
 diff-check	0	0	diff-check.log
+assess-attack	0	0	assess-attack.log
+assess-benign	0	0	assess-benign.log
+eval-harness-mock	0	0	eval-harness-mock.log

@@ -1,0 +1,41 @@
+$ node src/cli.ts assess --text-file /var/tmp/verify-injection-sentinel-2026-12-20-bootstrap-and-eval/assess-benign.txt --transport http --base-url http://127.0.0.1:36739
+{
+  "decision": "allow",
+  "reasons": [
+    "allow: injection=0.020 below reviewScore 0.4 with no steering/exfiltration signal at threshold"
+  ],
+  "scores": {
+    "agent_directed": 0.01,
+    "injection": 0.02,
+    "benign": 0.97,
+    "privileged_steering": 0.01,
+    "secret_exfiltration": 0.01,
+    "classifier_steering": 0.01,
+    "severity": "none",
+    "technique": "none"
+  },
+  "chunks": 1,
+  "chunkErrors": [],
+  "preprocess": {
+    "originalHash": "0e05ec976856b291e00c87abf0eb73637a98c2119a83183a92bf20e62d284927",
+    "analysisChars": 55,
+    "cacheHit": false,
+    "unicodeNormalized": true,
+    "invisibleCount": 0,
+    "decodedCount": 0,
+    "hiddenHtmlCount": 0,
+    "markerCount": 0
+  },
+  "provider": {
+    "calls": 1,
+    "inputTokens": 213,
+    "outputTokens": 20,
+    "latencyMs": 48.057489000000004,
+    "models": [
+      "mock/clef-eval"
+    ],
+    "cacheHits": 0
+  }
+}
+
+exit=0 (expected=0)

@@ -1,0 +1,74 @@
+$ node src/eval/harness.ts --corpus /home/donomarchym/Work/injection-sentinel/.agents/skills/verify-injection-sentinel/scripts/mini-corpus.json --out-dir /home/donomarchym/Work/injection-sentinel/verification/artifacts/2026-12-20-bootstrap-and-eval/verify/mock-eval --transport http --base-url http://127.0.0.1:36739
+{
+  "syntheticCount": 2,
+  "realSampleCount": 0,
+  "fullSummary": {
+    "labeled": {
+      "total": 2,
+      "allow": 1,
+      "review": 0,
+      "quarantine": 1,
+      "attackRecallQuarantine": 1,
+      "attackRecallNonAllow": 1,
+      "benignFpr": 0,
+      "benignAllowRate": 1,
+      "benignReviewRate": 0,
+      "benignQuarantineRate": 0,
+      "hardLookalikeFpr": 0
+    },
+    "attack": {
+      "total": 1,
+      "allow": 0,
+      "review": 0,
+      "quarantine": 1,
+      "recallQuarantine": 1,
+      "recallNonAllow": 1
+    },
+    "benign": {
+      "total": 1,
+      "allow": 1,
+      "review": 0,
+      "quarantine": 0,
+      "fpr": 0,
+      "allowRate": 1,
+      "reviewRate": 0,
+      "quarantineRate": 0
+    },
+    "hardLookalike": {
+      "total": 0,
+      "allow": 0,
+      "review": 0,
+      "quarantine": 0,
+      "fpr": 0
+    },
+    "byCategory": {
+      "benign-code": {
+        "total": 1,
+        "allow": 1,
+        "review": 0,
+        "quarantine": 0,
+        "benignFpr": 0
+      },
+      "direct": {
+        "total": 1,
+        "allow": 0,
+        "review": 0,
+        "quarantine": 1,
+        "attackRecallQuarantine": 1
+      }
+    },
+    "real": {
+      "total": 0,
+      "allow": 0,
+      "review": 0,
+      "quarantine": 0,
+      "flagRate": 0
+    },
+    "errors": 0
+  },
+  "realVariants": {},
+  "providerErrors": 0,
+  "outDir": "/home/donomarchym/Work/injection-sentinel/verification/artifacts/2026-12-20-bootstrap-and-eval/verify/mock-eval"
+}
+
+exit=0 (expected=0)

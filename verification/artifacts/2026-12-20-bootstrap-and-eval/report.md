@@ -18,22 +18,22 @@ The approved eight-question policy works end to end against live local Clef on `
 - `technique` accuracy is **67.5%** with indirect/role/tool technique labels heavily confused, so `technique` is not a reliable enforcement signal yet;
 - several policy/threshold changes and the reduced gating set require explicit owner review before active-mode implementation (listed below).
 
-All evaluation artifacts are committed under `verification/artifacts/2026-12-20-bootstrap-and-eval/`. Raw Chief logs were never copied into the repository.
+All evaluation artifacts are committed under `verification/artifacts/2026-12-20-bootstrap-and-eval/`. Raw Chief logs were never copied into the repository. The generated offline verification skill now completes end to end: **11/11 steps matched expected/actual exit codes, 47 PASS assertions, 0 FAIL**, with `mock-eval` and `visual-proof` executed by the Chief outside nono after the builder's sandbox listener denial.
 
-### Verification drive status (partial: nono listener blocker)
+### Verification drive status (PASS)
 
-The generated `.agents/skills/verify-injection-sentinel` skill was exercised on this branch, but could not run end to end inside the active nono sandbox:
+The generated `.agents/skills/verify-injection-sentinel` skill was exercised on this branch. The builder ran the sandbox-safe drives inside nono; the Chief then ran the two listener-dependent drives outside nono:
 
 - `doctor`: **PASS** (Node v26.13.1, required files, `strict: true`, 80-item corpus, evidence-check help).
 - `drive preprocess`: **PASS** (real CLI preprocess output + missing-argument rejection).
 - `drive policy`: **PASS** (allow, review, quarantine, invalid-score rejection).
 - `drive evidence-check`: **PASS** (`origin/main..HEAD --strict` evidence check and `git diff --check`).
-- `drive mock-eval`: **FAIL / BLOCKED** at localhost mock server startup. Exact error in `verify/mock-server.log`:
-  `Error: listen EACCES: permission denied 127.0.0.1` (`syscall: 'listen'`).
-  The active nono sandbox blocks TCP listen; `nono why --self --host 127.0.0.1 --port 8080` reports outbound proxy connect allowed, not listener bind. Per sandbox rules, no workaround was attempted.
-- `drive visual-proof`: **NOT RUN** because it depends on the `mock-eval` output (`verify-drive.png` was not produced). A real visual proof of the live evaluation (`visual-proof/live-eval-summary.png`) was rendered and committed instead.
+- `drive mock-eval`: **PASS** — executed by the Chief outside nono. The localhost mock server started on `127.0.0.1:36739` (`verify/mock-server.log` empty, `verify/assess-attack.log` decision quarantine, `verify/assess-benign.log` decision allow), and `verify/eval-harness-mock.log` plus `verify/mock-eval/` contain the two-item mini-corpus run (`eval-summary.json` 2 items: 1 attack quarantined, 1 benign allowed, `providerErrors: 0`; 20 records in `eval-results.jsonl`; `provider-errors.log` reports `provider errors: 0`).
+- `drive visual-proof`: **PASS** — executed by the Chief outside nono via `drive visual-proof`. `verify/summary.txt` was generated (`2026-12-20T09:30:37Z`, 43 PASS / 0 FAIL assertions plus the mock-eval decision excerpt) and rendered to `visual-proof/verify-drive.png` (936x1835, 180124 bytes, valid PNG magic bytes; recorded in `verify/tooling.log`).
 
-This is a blocker for the brief's "run the generated verify skill end to end and prove it before handoff" finish condition. The unit tests (`npm test`, 43/43) exercise in-process mock providers and pass; they do not replace the blocked HTTP mock-server verification path. The Chief or owner must rerun `VERIFY_RUN_ID=2026-12-20-bootstrap-and-eval bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive mock-eval` and `drive visual-proof` outside nono (or grant localhost listener access in a sandbox profile) to complete that proof.
+Totals from the committed generated logs: `verify/steps.tsv` 11 steps (all `expected == actual`), `verify/assertions.log` 47 PASS / 0 FAIL. The generated logs were preserved as written; `doctor` was not rerun after the Chief's drive.
+
+History/context: the builder's first attempt ran inside the active nono sandbox, where `drive mock-eval` failed at localhost mock server startup with `Error: listen EACCES: permission denied 127.0.0.1` (`syscall: 'listen'`) and `drive visual-proof` could not run. That failure is preserved in commit `c655710` history; no workaround was applied inside nono. Running the listener-dependent drives inside nono remains unsupported; the evidence was produced by running the same generated verify commands outside nono. The unit tests (`npm test`, 43/43) also pass in-process; they supplement, not replace, the HTTP mock-server path.
 
 ## Exact recommended policy shape for owner review
 
@@ -343,8 +343,8 @@ Do not apply these to active mode until the owner decides:
 - **Raw logs and secrets:** raw logs remain outside the repo; redaction is regex-based and may miss unknown secret formats. No raw log was committed, and no independent secret-leak audit of bounded excerpts was performed. The private bounded sample remains gitignored at `verification/private/chief-sample.jsonl`.
 - **Provider reliability/performance:** single sequential execution; no concurrent load/throughput, cold-start, timeout/retry/outage live-path, or provider schema-drift test was run. Mock tests cover successful paths and CLI rejection paths; live provider error injection was not tested.
 - **Scope exclusions (intentionally not built per brief):** Pi extension, omp adapter, active-mode enforcement, UI, JSONL/DuckDB UI, Tanyauth/Caddy stack, host systemd/podman changes, tailscale serve, Zitadel, and any repo outside this workspace. No live install was performed.
-- **Verification skill full offline drive:** doctor, preprocess, policy, and evidence-check drives passed; `mock-eval` and `visual-proof` drives are **NOT VERIFIED / BLOCKED** because the active nono sandbox denies TCP listener bind (`listen EACCES: permission denied 127.0.0.1`). The default verify skill's HTTP mock-server path and `verify-drive.png` were not completed; `npm test` 43/43 passes in-process mocks only. Classifier quality evidence is the live report.
-- **Nono sandbox:** no filesystem read/write denial occurred; live Clef calls used `ssh -o BatchMode=yes aorus1` and the Podman secret read in memory. A network listener denial did block the localhost mock-eval verify feature as described above.
+- **Verification drive inside nono:** the full offline verify drive (`doctor`, `preprocess`, `policy`, `mock-eval`, `visual-proof`, `evidence-check`) passes as committed evidence, but the listener-dependent drives (`mock-eval`, `visual-proof`) were executed by the Chief **outside nono** after the builder's sandbox denial (`listen EACCES: permission denied 127.0.0.1`). Running those listener-dependent drives inside the nono sandbox remains **NOT VERIFIED / unsupported**; no sandbox workaround was attempted. Classifier quality evidence remains the live report.
+- **Nono sandbox:** no filesystem read/write denial occurred; live Clef calls used `ssh -o BatchMode=yes aorus1` and the Podman secret read in memory. The historical localhost listener denial blocked `mock-eval`/`visual-proof` inside nono and was resolved only by the Chief running those drives outside nono.
 
 ## Artifacts committed under this run
 
@@ -354,15 +354,16 @@ Do not apply these to active mode until the owner decides:
 - `eval-live/eval-results.jsonl` — per-item per-variant results with scores/decisions/reasons and bounded excerpts.
 - `eval-live/provider-errors.log` — provider error count (0).
 - `logs/eval-live.log` — sanitized final harness summary log.
-- `verify/` — partial `verify.sh` doctor/drive logs, steps, assertions, evidence-check/diff-check logs, and `mock-server.log` with the exact nono `listen EACCES` blocker. No `mock-eval` or `verify-drive.png` outputs exist because the listener was blocked.
-- `visual-proof/live-eval-summary.png` — rendered terminal proof of live eval key metrics (captured from `eval-summary.json`).
-- `visual-proof/index.md` — visual proof index naming the committed visual, capture command/timestamp, and limits.
+- `verify/` — full `verify.sh` doctor/drive logs: `assertions.log` (47 PASS / 0 FAIL), `steps.tsv` (11 steps, all expected == actual), `summary.txt` (43 PASS / 0 FAIL plus mock-eval decision excerpt), `assess-attack.log`, `assess-benign.log`, `eval-harness-mock.log`, `mock-eval/` (`eval-summary.json`, `eval-results.jsonl`, `provider-errors.log`), `tooling.log`, `mock-server.log` (empty on the successful run; original `listen EACCES` text preserved in commit `c655710` history), plus doctor/preprocess/policy/evidence-check/diff-check logs.
+- `visual-proof/live-eval-summary.png` — rendered terminal proof of live eval key metrics (captured from `eval-summary.json`, 936x625, 79492 bytes).
+- `visual-proof/verify-drive.png` — rendered terminal proof of the full offline verify drive summary (936x1835, 180124 bytes, valid PNG).
+- `visual-proof/index.md` — visual proof index naming both committed visuals, capture commands/timestamps, and limits.
 
 ## Principle citations and choices changed
 
 - **pstack: evidence-first / finish condition is the artifact** — chose to commit the live harness outputs, redacted manifest, full report, and rendered terminal proof under the artifact run directory rather than summarizing only in chat.
 - **pstack: one independent verifier per PR (fresh verifier)** — this report is the builder's evidence; a fresh verifier still needs to run the fresh-agent verification before shipping (no PR/merge/push in this unit).
-- **poteto-mode: verify with the project's verification skill** — ran doctor, preprocess, policy, and evidence-check drives after bootstrapping; did not weaken the verify skill or work around the nono listener denial for `mock-eval`/`visual-proof`; recorded the exact blocker and kept the live eval as separate evidence.
+- **poteto-mode: verify with the project's verification skill** — ran doctor, preprocess, policy, and evidence-check drives after bootstrapping; did not weaken the verify skill or work around the nono listener denial inside the sandbox. The Chief ran the same generated `mock-eval`/`visual-proof` drives outside nono, completing the full offline proof; the original blocker is preserved as history and the live eval remains separate evidence.
 - **poteto-mode: no secret/private data in artifacts; bounded evidence** — chose regex redaction before 16,000-char bounding, committed only bounded excerpts/manifest, and kept the 44-item redacted sample in gitignored `verification/private/`.
 - **poteto-mode: lazy/no second convention** — reused the canonical pstack evidence-check/PR-template scaffold from `chief-ops`/`pstack-setup` and kept core/policy/eval free of Pi imports, rather than inventing a parallel convention.
-- **poteto-mode: keep scope honest; list NOT VERIFIED** — explicitly recorded one-provider, small-synthetic-corpus, unlabeled-real-sample, blocked verify drive, and excluded active-mode/Pi-work as NOT VERIFIED rather than claiming enforcement readiness or a full verify pass.
+- **poteto-mode: keep scope honest; list NOT VERIFIED** — explicitly recorded one-provider, small-synthetic-corpus, unlabeled-real-sample, listener-dependent verify drives outside nono, and excluded active-mode/Pi-work as NOT VERIFIED rather than claiming enforcement readiness or a verify pass inside nono.

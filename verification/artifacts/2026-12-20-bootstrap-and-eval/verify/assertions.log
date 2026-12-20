@@ -34,3 +34,14 @@ PASS policy quarantine
 PASS policy invalid score rejected with message
 PASS commit evidence check passes (origin/main..HEAD strict)
 PASS git diff --check clean
+PASS localhost mock server ready at http://127.0.0.1:36739
+PASS assess decision quarantine
+PASS assess attack quarantine
+PASS assess decision allow
+PASS assess benign allow
+PASS eval harness mini corpus end to end
+PASS eval harness mock end to end
+PASS capture-proof rendered verify-drive.png
+PASS PNG /home/donomarchym/Work/injection-sentinel/verification/artifacts/2026-12-20-bootstrap-and-eval/visual-proof/verify-drive.png (180124 bytes)
+PASS verify-drive.png is a valid PNG
+PASS visual-proof index exists
