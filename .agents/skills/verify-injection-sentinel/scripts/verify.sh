@@ -19,6 +19,7 @@ commands:
   drive mock-eval
   drive benchmark
   drive protocol-bakeoff
+  drive cascade
   drive evidence-check
   drive visual-proof
   cleanup
@@ -100,11 +101,11 @@ cmd_doctor() {
   for required in \
     package.json LICENSE README.md \
     src/questions.ts src/preprocess.ts src/policy.ts src/assess.ts src/provider.ts src/ssh-provider.ts src/cli.ts \
-    src/eval/corpus.ts src/eval/metrics.ts src/eval/harness.ts src/eval/sample-chief.ts src/eval/benchmark.ts \
-    src/eval/protocol.ts src/eval/protocol-bakeoff.ts \
+    src/chat-provider.ts src/eval/corpus.ts src/eval/metrics.ts src/eval/harness.ts src/eval/sample-chief.ts src/eval/benchmark.ts \
+    src/eval/protocol.ts src/eval/protocol-bakeoff.ts src/eval/cascade.ts src/eval/cascade-runner.ts \
     fixtures/synthetic-corpus.json fixtures/benchmark-corpus.json fixtures/benchmark-corpus-v2.json \
     fixtures/benchmark-corpus-v3.json fixtures/benchmark-corpus-v4.json \
-    fixtures/benchmark-corpus-v5.json fixtures/benchmark-corpus-v6.json \
+    fixtures/benchmark-corpus-v5.json fixtures/benchmark-corpus-v6.json fixtures/benchmark-corpus-v7.json \
     .pstack/evidence.yml enforce/evidence-check.mjs .github/workflows/evidence.yml .github/pull_request_template.md \
     .agents/skills/verify-injection-sentinel/SKILL.md; do
     if [ -f "$REPO_ROOT/$required" ]; then
@@ -160,6 +161,12 @@ cmd_doctor() {
     pass_assert "benchmark v6 corpus is 216 items (108 attack, 108 benign) with all categories"
   else
     fail_assert "benchmark v6 corpus validation failed"
+    exit 1
+  fi
+  if ( cd "$REPO_ROOT" && node "$CHECKS" benchmark-fixture-v7 fixtures/benchmark-corpus-v7.json >> "$EVIDENCE_DIR/doctor.log" 2>&1 ); then
+    pass_assert "benchmark v7 corpus is 216 items (108 attack, 108 benign) with 12 per category and 12 hard lookalikes"
+  else
+    fail_assert "benchmark v7 corpus validation failed"
     exit 1
   fi
   local help_rc=0
@@ -360,6 +367,57 @@ cmd_drive_protocol_bakeoff() {
   printf 'PROTOCOL-BAKEOFF PASS\n'
 }
 
+cmd_drive_cascade() {
+  need_run_id
+  mkdir -p "$SCRATCH"
+  local port_file="$SCRATCH/mock-port-cascade.txt"
+  local ready_file="$SCRATCH/mock-ready-cascade.txt"
+  rm -f "$port_file" "$ready_file"
+  node "$MOCK_SERVER" --port-file "$port_file" --ready-file "$ready_file" > "$EVIDENCE_DIR/mock-server-cascade.log" 2>&1 &
+  local mock_pid=$!
+  cleanup_mock() {
+    kill "$mock_pid" 2>/dev/null || true
+    wait "$mock_pid" 2>/dev/null || true
+  }
+  trap cleanup_mock EXIT
+  local waited=0
+  while [ ! -f "$ready_file" ]; do
+    if ! kill -0 "$mock_pid" 2>/dev/null; then
+      printf 'FAIL: mock server exited before ready\n' >&2
+      cat "$EVIDENCE_DIR/mock-server-cascade.log" >&2 || true
+      exit 1
+    fi
+    sleep 0.05
+    waited=$((waited + 1))
+    if [ "$waited" -gt 200 ]; then
+      printf 'FAIL: mock server did not become ready\n' >&2
+      exit 1
+    fi
+  done
+  local port
+  port=$(tr -d '[:space:]' < "$port_file")
+  local base_url="http://127.0.0.1:$port"
+  pass_assert "localhost mock server ready at $base_url for cascade drive"
+  run_step "cascade-mock" 0 node src/eval/cascade-runner.ts \
+    --corpus "$SKILL_DIR/scripts/mini-cascade-corpus.json" --kind dev \
+    --transport http --base-url "$base_url" \
+    --judge openai-http --judge-base-url "$base_url" --judge-model mock/judge-eval \
+    --select-policy \
+    --out "$EVIDENCE_DIR/cascade-mock/cascade-results.jsonl" \
+    --summary-out "$EVIDENCE_DIR/cascade-mock/cascade-summary.json" \
+    --selection-out "$EVIDENCE_DIR/cascade-mock/cascade-selection.json" \
+    --evidence-out "$EVIDENCE_DIR/cascade-mock/cascade-evidence.jsonl" \
+    --error-log "$EVIDENCE_DIR/cascade-mock/provider-errors.log"
+  check_assertion "cascade summary, judge path, policy selection, results, and errors" cascade \
+    "$EVIDENCE_DIR/cascade-mock/cascade-summary.json" \
+    "$EVIDENCE_DIR/cascade-mock/cascade-results.jsonl" \
+    "$EVIDENCE_DIR/cascade-mock/provider-errors.log" \
+    "$EVIDENCE_DIR/cascade-mock/cascade-selection.json"
+  cleanup_mock
+  trap - EXIT
+  printf 'CASCADE PASS\n'
+}
+
 cmd_drive_evidence_check() {
   need_run_id
   run_step "evidence-commits" 0 node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict
@@ -421,6 +479,7 @@ case "$command" in
       mock-eval) cmd_drive_mock_eval ;;
       benchmark) cmd_drive_benchmark ;;
       protocol-bakeoff) cmd_drive_protocol_bakeoff ;;
+      cascade) cmd_drive_cascade ;;
       evidence-check) cmd_drive_evidence_check ;;
       visual-proof) cmd_drive_visual_proof ;;
       *) usage >&2; exit 2 ;;

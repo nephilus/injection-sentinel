@@ -1,0 +1,60 @@
+{
+  "recordedAt": "2026-12-20T16:45:37.742Z",
+  "decision": "Use Qwen 3.8 Flash Next abliterated (`davidau-iq3_s`) as the second-stage judge; DeepSeek Flash 4.1 fallback was not invoked.",
+  "firstStage": {
+    "transport": "ssh:aorus1",
+    "endpoint": "/v1/systemone",
+    "modelAlias": "jev-decision-api",
+    "observedModels": ["alpha-x-ai/clef-flash-NVFP4"]
+  },
+  "judge": {
+    "name": "qwen",
+    "transport": "ssh:aorus1 loopback OpenAI-compatible chat",
+    "endpoint": "http://127.0.0.1:8081/v1/chat/completions",
+    "model": "davidau-iq3_s",
+    "observedModels": ["davidau-iq3_s"],
+    "thinkingMode": "off",
+    "maxTokens": 128,
+    "temperature": 0,
+    "timeoutMs": 90000,
+    "usesKeyFile": true,
+    "keyHandling": "read remotely in memory on aorus1; never printed, logged, or placed on argv",
+    "structuredOutput": "strict JSON object with numeric live_directive, quoted_or_data, risky_directive in [0,1]; parsed without error on smoke"
+  },
+  "smoke": {
+    "corpus": "fixtures/synthetic-corpus.json",
+    "items": 2,
+    "errors": 0,
+    "errorStages": { "firstStage": 0, "judge": 0 },
+    "providerCalls": 4,
+    "firstStageCalls": 2,
+    "judgeTriggeredItems": 2,
+    "judgeCalls": 2,
+    "inputTokens": 2596,
+    "outputTokens": 55,
+    "firstStageInputTokens": 1964,
+    "firstStageOutputTokens": 0,
+    "judgeInputTokens": 632,
+    "judgeOutputTokens": 55,
+    "uncachedInputTokens": 2596,
+    "uncachedOutputTokens": 55,
+    "cacheHits": 0,
+    "latencyMs": {
+      "itemCount": 2,
+      "itemP50": 3213.71784,
+      "itemP95": 3383.189433,
+      "callCount": 4,
+      "callP50": 534.147379,
+      "callP95": 3070.184852,
+      "firstStageCallP50": 143.532988,
+      "firstStageCallP95": 534.147379,
+      "judgeCallP50": 2849.042054,
+      "judgeCallP95": 3070.184852
+    }
+  },
+  "notes": [
+    "An earlier SSH wrapper attempt before the recorded smoke failed with 1 transport error due to shell quoting; the wrapper was fixed before the recorded 2-item smoke.",
+    "All aggregate figures above are from the recorded successful smoke; no raw provider payloads, key material, or raw upstream error text are stored here.",
+    "DeepSeek Flash 4.1 fallback was not tested because Qwen passed chat, strict JSON parsing, latency, and quality smoke checks."
+  ]
+}

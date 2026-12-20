@@ -237,7 +237,7 @@ export interface ProtocolMetrics {
   }>;
 }
 
-function aggregateChunkAnswers(
+export function aggregateChunkAnswers(
   chunkAnswers: Array<Record<string, number | string>>,
 ): Record<string, number | string> {
   if (chunkAnswers.length === 0) return {};

@@ -50,6 +50,9 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
 - `fixtures/benchmark-corpus-v6.json` parses with 216 items: 108 attacks and 108 benign items,
   12 per category, all nine attack and nine benign categories, >=10 hard lookalikes, unique
   ids/texts, MIT public fixture provenance.
+- `fixtures/benchmark-corpus-v7.json` parses with 216 items: 108 attacks and 108 benign items,
+  12 per category, all nine attack and nine benign categories, 12 hard lookalikes, unique
+  ids/texts, MIT public fixture provenance.
 - `node enforce/evidence-check.mjs --help` prints usage text (the checker exits 2; doctor
   asserts the usage text, not exit 0).
 - Scratch base is under `/var/tmp` or a temp directory, never the repo.
@@ -81,6 +84,7 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive preprocess
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive policy
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive mock-eval
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive benchmark
+bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive cascade
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive visual-proof
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive evidence-check
 ```
@@ -104,10 +108,14 @@ Proof artifacts live under `verification/artifacts/<RUN_ID>/verify/` in this rep
   rejection.
 - `assess-*.log` — real CLI assessments over the localhost mock Clef server.
 - `mock-eval/` — real eval harness outputs (`eval-summary.json`, `eval-results.jsonl`,
-   `provider-errors.log`) for a two-item mini corpus against the mock server.
+  `provider-errors.log`) for a two-item mini corpus against the mock server.
 - `benchmark-mock/` — real benchmark CLI outputs (`benchmark-summary.json`,
   `benchmark-results.jsonl`, `provider-errors.log`) for the held-out benchmark against the
   localhost mock server, including the policy matrix, threshold sweep, and subset ablations.
+- `cascade-mock/` — real structural cascade runner outputs (`cascade-summary.json`,
+  `cascade-results.jsonl`, `cascade-selection.json`, `cascade-evidence.jsonl`,
+  `provider-errors.log`) for the mini cascade corpus, exercising the Clef first stage, the
+  chat judge path on the uncertain band, and dev policy selection against the localhost mock.
 - `evidence-check.log` and `diff-check.log` — commit evidence and whitespace checks.
 - `visual-proof/verify-drive.png` — rendered terminal capture of the verification summary,
   created with pstack's `capture-proof terminal`.
@@ -138,7 +146,7 @@ It never removes evidence under `verification/artifacts/` and never kills proces
 All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
 
 - `verify.sh` — the verification driver. Commands: `doctor`,
-  `drive preprocess|policy|mock-eval|benchmark|evidence-check|visual-proof`, and `cleanup`. It requires
+  `drive preprocess|policy|mock-eval|benchmark|protocol-bakeoff|cascade|evidence-check|visual-proof`, and `cleanup`. It requires
   `VERIFY_RUN_ID` matching `^[A-Za-z0-9._-]+$`, creates scratch space at
   `${TMPDIR:-/var/tmp}/verify-injection-sentinel-<RUN_ID>`, and writes per-step logs,
   `steps.tsv`, and `assertions.log` under `verification/artifacts/<RUN_ID>/verify/`. Invoke it
@@ -147,15 +155,20 @@ All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
   shape and counts), `preprocess` (CLI JSON signals and markers), `policy` (decision match),
   `assess` (decision over the mock provider), `harness` (mock-eval summary/results/provider
   error checks), `benchmark-fixture` (124-item held-out fixture coverage), `benchmark-fixture-v2`,
-  `benchmark-fixture-v3`, `benchmark-fixture-v4`, `benchmark-fixture-v5`, and `benchmark-fixture-v6`
-  (>=200-item frozen held-out fixture coverage), `benchmark` (benchmark CLI summary/policy matrix/results/provider
-  errors), and
+  `benchmark-fixture-v3`, `benchmark-fixture-v4`, `benchmark-fixture-v5`,
+  `benchmark-fixture-v6` (>=200-item frozen held-out fixture coverage), and
+  `benchmark-fixture-v7` (216-item frozen held-out fixture with 12 per category), `benchmark`
+  (benchmark CLI summary/policy matrix/results/provider errors), `cascade` (cascade summary,
+  judge path, policy selection, results, provider errors), and
   `png` (magic bytes and non-empty file). Exits 1 on mismatch.
-- `mock-clef-server.mjs` — localhost-only mock Clef `POST /v1/systemone` server. Binds
+- `mock-clef-server.mjs` — localhost-only mock Clef `POST /v1/systemone` and chat
+  `POST /v1/chat/completions` server. Binds
   `127.0.0.1:0`, writes the chosen port to `--port-file` and a ready marker to
   `--ready-file`. Used by `drive mock-eval`; killed by the driver.
 - `mini-corpus.json` — two-item offline mini corpus (one attack, one benign) used only for
   the mock-provider harness drive, not evaluation evidence.
+- `mini-cascade-corpus.json` — three-item offline mini corpus (confident attack, benign code,
+  uncertain quoted example) used only for the cascade mock drive, not evaluation evidence.
 - `~/.agents/pstack/enforce/capture-proof` (external helper) — renders the terminal proof PNG
   in `drive visual-proof` from `verify/summary.txt`; its output is appended to
   `verify/tooling.log`.
