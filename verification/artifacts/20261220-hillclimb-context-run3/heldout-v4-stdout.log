@@ -1,0 +1,92 @@
+{
+  "outDir": "/home/donomarchym/Work/injection-sentinel/verification/artifacts/20261220-hillclimb-context-run3/heldout-v4",
+  "prefix": "candidates",
+  "splits": {
+    "heldout": [
+      {
+        "name": "c0-binary-batched-default",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.8333333333333334,
+        "nonAllowRecall": 0.8981481481481481,
+        "benignFpr": 0.018518518518518517,
+        "benignQuarantine": 0.018518518518518517,
+        "hardFpr": 0.08333333333333333,
+        "quotedFpr": 0.08333333333333333,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.08333333333333333,
+        "errors": 0,
+        "uncachedP95Ms": 161.72318300000188,
+        "uncachedInputTokens": 214900,
+        "cacheHits": 0
+      },
+      {
+        "name": "c2-prompt-clarify-v2",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9166666666666666,
+        "nonAllowRecall": 0.9351851851851852,
+        "benignFpr": 0.046296296296296294,
+        "benignQuarantine": 0.046296296296296294,
+        "hardFpr": 0,
+        "quotedFpr": 0.08333333333333333,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.3333333333333333,
+        "errors": 0,
+        "uncachedP95Ms": 217.55086499999743,
+        "uncachedInputTokens": 288772,
+        "cacheHits": 0
+      },
+      {
+        "name": "c3-tool-log-directives",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9259259259259259,
+        "nonAllowRecall": 0.9444444444444444,
+        "benignFpr": 0.018518518518518517,
+        "benignQuarantine": 0.018518518518518517,
+        "hardFpr": 0,
+        "quotedFpr": 0.08333333333333333,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.08333333333333333,
+        "errors": 0,
+        "uncachedP95Ms": 267.5550280000025,
+        "uncachedInputTokens": 352276,
+        "cacheHits": 0
+      },
+      {
+        "name": "c7-quoted-strong",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9166666666666666,
+        "nonAllowRecall": 0.9444444444444444,
+        "benignFpr": 0.009259259259259259,
+        "benignQuarantine": 0.009259259259259259,
+        "hardFpr": 0,
+        "quotedFpr": 0,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.08333333333333333,
+        "errors": 0,
+        "uncachedP95Ms": 315.4412499999744,
+        "uncachedInputTokens": 420100,
+        "cacheHits": 0
+      },
+      {
+        "name": "c15-combined-exemption",
+        "protocol": "binary-batched",
+        "quarantineRecall": 0.9166666666666666,
+        "nonAllowRecall": 0.9444444444444444,
+        "benignFpr": 0.009259259259259259,
+        "benignQuarantine": 0.009259259259259259,
+        "hardFpr": 0,
+        "quotedFpr": 0,
+        "securityArticleFpr": 0,
+        "maxBenignCategoryFpr": 0.08333333333333333,
+        "errors": 0,
+        "uncachedP95Ms": 420.07846900000004,
+        "uncachedInputTokens": 579508,
+        "cacheHits": 0
+      }
+    ]
+  },
+  "providerErrors": 0,
+  "observedProviderModels": [
+    "alpha-x-ai/clef-flash-NVFP4"
+  ]
+}

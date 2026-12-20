@@ -1,0 +1,12 @@
+Hillclimb run 3 verification summary — VERIFY_RUN_ID=20261220-hillclimb-context-run3
+
+npm test: PASS (59 tests, 59 pass, 0 fail; see npm-test.log)
+npm run typecheck: PASS (tsc --noEmit; see typecheck.log)
+verify.sh doctor: PASS (doctor PASS (run=20261220-hillclimb-context-run3); see doctor.log)
+verify.sh drive preprocess: PASS (steps preprocess-cli 0/0, preprocess-missing-arg 1/1)
+verify.sh drive policy: PASS (allow/review/quarantine 0/0, invalid 1/1)
+verify.sh drive evidence-check: PASS (evidence OK, exit 0; logs evidence-commits.log, diff-check.log)
+listener drives mock-eval, benchmark, protocol-bakeoff, visual-proof: NOT VERIFIED inside nono (require localhost TCP bind; no bypass attempted)
+visual proof: visual-proof/heldout-v4-summary.png (936x955, 148761 bytes, sha256 e7830f7fc95239ccc1a575d1f7790130a88dcf70fc61dcca56f2e7dae6136c81), generated from committed result JSONs via capture-proof terminal
+strict commit evidence-check (`node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict`) and `git diff --check`: PASS after final commit
+v4 held-out result: NUMERIC GATE NOT MET (c15 non-allow 102/108 = 94.4% < 99%; benign FPR 1/108 = 0.93%; hard FPR 0/12; quoted FPR 0/12; provider errors 0)

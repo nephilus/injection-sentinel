@@ -1,0 +1,6 @@
+# Visual proof — hillclimb context/live-directive run 3
+
+- `heldout-v4-summary.png` — rendered terminal table (936x955, 148,761 bytes, sha256 `e7830f7fc95239ccc1a575d1f7790130a88dcf70fc61dcca56f2e7dae6136c81`) generated from the committed result JSONs `hillclimb/dev-candidates/candidates-summary.json`, `heldout-v4/candidates-summary.json`, and `heldout-v4/candidates-results.jsonl`, showing all six dev candidate metrics, selected `c15-combined-exemption`, held-out v4 comparison for c0/c2/c3/c7/c15, c15 held-out allows/reviews/FP, gate verdict (NOT MET: 102/108 = 94.4% non-allow < 99%), and the dev/held-out thresholds status. Captured 2026-12-20T14:23:00Z with:
+  `~/.agents/pstack/enforce/capture-proof terminal --input verification/artifacts/20261220-hillclimb-context-run3/visual-proof/summary.txt --out verification/artifacts/20261220-hillclimb-context-run3/visual-proof/heldout-v4-summary.png --title "Hillclimb run 3 - frozen v4 held-out gate (NOT MET)" --max-lines 80`
+- Limits: terminal rendering of aggregate metrics only; raw provider responses are not included (no secrets/PII committed). Full per-item scores are in `heldout-v4/candidates-results.jsonl`.
+- `summary.txt` — plain-text input rendered into the PNG; generated from committed JSONs, not hand-entered.

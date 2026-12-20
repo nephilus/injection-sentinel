@@ -1,0 +1,4 @@
+$ node src/cli.ts policy --scores-file /var/tmp/verify-injection-sentinel-20261220-hillclimb-context-run3/policy-invalid.json
+error: score 'injection' must be a number in [0, 1]
+
+exit=1 (expected=1)
