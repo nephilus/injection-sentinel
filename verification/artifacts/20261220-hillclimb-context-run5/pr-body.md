@@ -35,8 +35,9 @@ Additive fixture, test/check/doctor/docs coverage, and evidence artifacts only; 
 - visual: `verification/artifacts/20261220-hillclimb-context-run5/visual-proof/heldout-v6-summary.png` — rendered terminal proof from committed aggregate summary (1236x1593 PNG, 244,373 bytes; index alongside).
 
 ## Independent verifier
-- agent/session: fresh independent verifier pending
-- verdict: pending
+- agent/session: fresh independent verifier agent (2026-12-20 local omp session, did not write the change; report `verification/artifacts/20261220-hillclimb-context-run5/verifier-report.md`)
+- verdict: PASS (12/12 checklist items; 0 FAIL; 2 non-blocking observations)
+- checks: npm test 61/61 PASS; typecheck PASS; verify.sh doctor PASS incl benchmark-v6; offline drives preprocess/policy/evidence-check PASS; held-out c27 metrics independently recomputed 106/108 non-allow (98.15%, gate NOT MET), 105/108 quarantine, benign FPR 2/108, hard 0/12, quoted 1/12, 0 errors; v6 sha256 matches; strict commits evidence OK; check-repo-ready --ship READY; listener drives NOT VERIFIED inside nono (listen EACCES)
 
 ## Deferrals
 - Fresh independent verifier verdict is pending; this builder draft intentionally leaves `## Independent verifier` pending.
