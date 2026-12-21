@@ -20,6 +20,7 @@ commands:
   drive benchmark
   drive protocol-bakeoff
   drive cascade
+  drive shadow
   drive evidence-check
   drive visual-proof
   cleanup
@@ -103,6 +104,7 @@ cmd_doctor() {
     src/questions.ts src/preprocess.ts src/policy.ts src/assess.ts src/provider.ts src/ssh-provider.ts src/cli.ts \
     src/chat-provider.ts src/eval/corpus.ts src/eval/metrics.ts src/eval/harness.ts src/eval/sample-chief.ts src/eval/benchmark.ts \
     src/eval/protocol.ts src/eval/protocol-bakeoff.ts src/eval/cascade.ts src/eval/cascade-runner.ts \
+    src/shadow.ts src/eval/shadow-report.ts \
     fixtures/synthetic-corpus.json fixtures/benchmark-corpus.json fixtures/benchmark-corpus-v2.json \
     fixtures/benchmark-corpus-v3.json fixtures/benchmark-corpus-v4.json \
     fixtures/benchmark-corpus-v5.json fixtures/benchmark-corpus-v6.json fixtures/benchmark-corpus-v7.json \
@@ -437,6 +439,52 @@ cmd_drive_cascade() {
   printf 'CASCADE PASS\n'
 }
 
+cmd_drive_shadow() {
+  need_run_id
+  mkdir -p "$SCRATCH"
+  local shadow_records="$SKILL_DIR/scripts/mini-shadow-records.jsonl"
+  local shadow_labels="$SKILL_DIR/scripts/mini-shadow-labels.jsonl"
+  local mock_fetch="$SKILL_DIR/scripts/mock-fetch-preload.mjs"
+  local mock_env="--import $mock_fetch"
+  local base_url="http://mock.invalid"
+  pass_assert "deterministic offline fetch mock provider configured for shadow drive"
+  run_step "shadow-run" 0 env NODE_OPTIONS="$mock_env" node src/cli.ts shadow \
+    --records "$shadow_records" \
+    --transport http --base-url "$base_url" \
+    --judge openai-http --judge-base-url "$base_url" --judge-model mock/judge-eval \
+    --out "$EVIDENCE_DIR/shadow-advisory" --budget-tokens 100000
+  check_assertion "shadow advisory log, exit-0 quarantine, and run-8 candidate summary" shadow \
+    "$EVIDENCE_DIR/shadow-advisory/shadow-log.jsonl" \
+    "$EVIDENCE_DIR/shadow-advisory/shadow-summary.json"
+  run_step "shadow-rerun" 0 env NODE_OPTIONS="$mock_env" node src/cli.ts shadow \
+    --records "$shadow_records" \
+    --transport http --base-url "$base_url" \
+    --judge openai-http --judge-base-url "$base_url" --judge-model mock/judge-eval \
+    --out "$EVIDENCE_DIR/shadow-advisory" --budget-tokens 100000
+  check_assertion "shadow idempotent append dedupe by id" shadow-dedupe \
+    "$EVIDENCE_DIR/shadow-advisory/shadow-log.jsonl" \
+    "$EVIDENCE_DIR/shadow-advisory/shadow-summary.json"
+  run_step "shadow-budget" 0 env NODE_OPTIONS="$mock_env" node src/cli.ts shadow \
+    --records "$shadow_records" \
+    --transport http --base-url "$base_url" \
+    --judge openai-http --judge-base-url "$base_url" --judge-model mock/judge-eval \
+    --out "$EVIDENCE_DIR/shadow-advisory-budget" --budget-tokens 1
+  check_assertion "shadow budget cap stops processing and records budget_exhausted" shadow-budget \
+    "$EVIDENCE_DIR/shadow-advisory-budget/shadow-log.jsonl" \
+    "$EVIDENCE_DIR/shadow-advisory-budget/shadow-summary.json"
+  run_step "shadow-report-pass" 0 node src/cli.ts shadow report \
+    --log "$EVIDENCE_DIR/shadow-advisory/shadow-log.jsonl" \
+    --labels "$shadow_labels" --days 0 --min-samples 3 \
+    --max-error-rate 0 --max-distribution-drift 2
+  check_assertion "shadow report arithmetic and gate PASS" shadow-report \
+    "$EVIDENCE_DIR/shadow-report-pass.log" PASS
+  run_step "shadow-report-default" 0 node src/cli.ts shadow report \
+    --log "$EVIDENCE_DIR/shadow-advisory/shadow-log.jsonl"
+  check_assertion "shadow report default 7-day gate FAIL" shadow-report \
+    "$EVIDENCE_DIR/shadow-report-default.log" FAIL
+  printf 'SHADOW PASS\n'
+}
+
 cmd_drive_evidence_check() {
   need_run_id
   run_step "evidence-commits" 0 node enforce/evidence-check.mjs commits --repo . --range origin/main..HEAD --strict
@@ -499,6 +547,7 @@ case "$command" in
       benchmark) cmd_drive_benchmark ;;
       protocol-bakeoff) cmd_drive_protocol_bakeoff ;;
       cascade) cmd_drive_cascade ;;
+      shadow) cmd_drive_shadow ;;
       evidence-check) cmd_drive_evidence_check ;;
       visual-proof) cmd_drive_visual_proof ;;
       *) usage >&2; exit 2 ;;

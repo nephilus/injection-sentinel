@@ -18,7 +18,9 @@ Status: **v1 policy evaluation (no active enforcement yet).** This repository cu
 - `src/provider.ts` — OpenAI-compatible Clef `systemone` HTTP client plus strict response validation.
 - `src/ssh-provider.ts` — evaluation-only transport that calls local Clef on `aorus1` over SSH and reads the Podman secret in memory on the remote host. No secret is stored or printed on the laptop.
 - `src/assess.ts` — preprocess → chunk → classify → aggregate → decide pipeline.
-- `src/cli.ts` — small CLI for preprocessing, policy decisions, and live assessment.
+- `src/cli.ts` — small CLI for preprocessing, policy decisions, live assessment, and advisory shadow runs.
+- `src/shadow.ts` — opt-in advisory shadow mode: recorded tool-result ingest, run-8 candidate defaults, budget caps, idempotent JSONL log append, and gate report arithmetic.
+- `src/eval/shadow-report.ts` — standalone shadow gate report CLI.
 - `src/eval/` — synthetic corpus loader, sampler for Chief tool results (redaction + bounded excerpts), metrics, and evaluation harness.
 - `fixtures/synthetic-corpus.json` — synthetic attack and benign/hard-lookalike corpus used by tests and evaluation.
 - `fixtures/benchmark-corpus.json` — authored public held-out benchmark used for initial policy iteration: 124 items (60 attacks across 9 categories, 64 benign items across 9 categories including 10 hard lookalikes). No private logs, secrets, credentials, or personal data; URLs use RFC 2606 example domains.
@@ -64,6 +66,67 @@ node src/cli.ts assess --text-file sample.txt --transport ssh --ssh-host aorus1
 # Assess against an HTTP Clef endpoint (key from env var, never argv)
 CLEF_API_KEY=... node src/cli.ts assess --text-file sample.txt --transport http --base-url http://127.0.0.1:8080
 ```
+
+## Shadow / advisory mode
+
+Opt-in advisory shadow mode classifies recorded untrusted tool-result records with the run-8
+candidate pipeline (judge prompt `v2`, trigger profile `broad`, judge-data guard ceilings `0`,
+pre-quarantine judge-data override enabled) and appends one advisory JSON line per record. It
+never blocks a caller, never changes production defaults, and never enables enforcement.
+
+```bash
+# Input JSONL: {"id","source","text","timestamp"} (sample-chief SampleItem records also accepted)
+node src/cli.ts shadow \
+  --records verification/private/chief-sample.jsonl \
+  --out verification/private/shadow \
+  --transport ssh --ssh-host aorus1 \
+  --candidate <optional-candidate.json> \
+  --budget-tokens 1000000 \
+  --budget-usd 5
+
+# Output: <out>/shadow-log.jsonl and <out>/shadow-summary.json
+# Each log line: {id, timestamp, decision, reasons, trigger, score, tokensIn, tokensOut, durationMs, error?}
+```
+
+- Exit code is `0` even when records classify as `quarantine`. Classification/provider errors
+  are logged with decision `review` and an `error` field (fail closed to advisory review, not
+  block). Malformed JSONL records are logged once as `malformed-line-<n>` review errors.
+- Budget: `--budget-tokens N` defaults to `1000000` tokens per run; optional `--budget-usd N`
+  estimates spend with `--input-usd-per-million` / `--output-usd-per-million` (documented
+  placeholders `0.15` / `0.6`, override to actual invoice rates). When a cap is reached,
+  processing stops and `shadow-summary.json` records `budget_exhausted: true`.
+- Idempotency: re-running against the same `--out` directory reads existing ids from
+  `shadow-log.jsonl` and appends only new ids; duplicates are counted in the summary.
+- Default `--out` is `verification/private/shadow` (gitignored). Keep raw samples and shadow
+  logs containing private excerpts out of the repository.
+
+### 7-day shadow procedure
+
+1. Keep these defaults unchanged and enforcement OFF. Supply an owner-approved token/USD cap.
+2. For 7 consecutive days, run `node src/cli.ts shadow --records <daily-sample.jsonl> --out
+   <shadow-dir> --budget-tokens <approved> ...` against the day's redacted, bounded sample
+   produced by `src/eval/sample-chief.ts`. Re-running the same directory is safe and dedupes
+   by id.
+3. Produce the gate report:
+
+```bash
+node src/cli.ts shadow report --log <shadow-dir>/shadow-log.jsonl --days 7 \
+  --labels <labels.jsonl> --min-samples 100 \
+  --max-error-rate 0.01 --max-distribution-drift 0.5
+# or: node src/eval/shadow-report.ts --log <shadow-dir>/shadow-log.jsonl --days 7
+```
+
+The report prints per-day counts, decision distribution, labeled attack/quarantine and benign
+review rates (when `--labels` is supplied), error rate, token totals, and a `SHADOW GATE:
+PASS|FAIL` line for: at least 7 days elapsed between earliest and latest timestamps, at least
+`--min-samples` records (default 100), error rate at or below `--max-error-rate` (default
+0.01), and max daily decision-distribution L1 drift at or below `--max-distribution-drift`
+(default 0.5).
+
+What shadow mode does **not** do: it does not block tool results, does not modify
+`assess`/`policy`/cascade defaults, does not ship adapters/UI, does not promote the candidate,
+and its report does NOT substitute for owner token-budget/sign-off, promotion, or enforcement
+approval. The full active gate still requires those plus the 7-day shadow run.
 
 ## Evaluation
 
