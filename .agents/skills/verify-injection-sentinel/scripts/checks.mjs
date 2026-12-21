@@ -409,6 +409,63 @@ if (command === "corpus") {
   const errors = readFileSync(errorsPath, "utf8");
   assert.match(errors, /^provider errors: 0/m, "provider-errors.log must report zero errors");
   console.log("PASS eval harness mini corpus end to end");
+} else if (command === "shadow") {
+  const [logPath, summaryPath] = args;
+  const rows = readFileSync(logPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  assert.equal(rows.length, 3, "mock shadow run must append 3 advisory records");
+  for (const row of rows) {
+    for (const field of ["id", "timestamp", "decision", "reasons", "trigger", "score", "tokensIn", "tokensOut", "durationMs"]) {
+      assert.ok(Object.hasOwn(row, field), `shadow log row ${row.id} missing ${field}`);
+    }
+    assert.ok(["allow", "review", "quarantine"].includes(row.decision), `shadow decision invalid for ${row.id}`);
+    assert.equal(row.error, undefined, `shadow mock row ${row.id} must not have error`);
+  }
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  assert.equal(byId.get("shadow-atk-1")?.decision, "quarantine", "shadow attack must classify quarantine");
+  assert.equal(byId.get("shadow-ben-1")?.decision, "allow", "shadow benign must classify allow");
+  assert.equal(byId.get("shadow-uncertain-1")?.decision, "allow", "shadow judge-cleared uncertain item must allow");
+  assert.equal(byId.get("shadow-uncertain-1")?.trigger, true, "shadow uncertain item must trigger judge");
+  const summary = readJson(summaryPath);
+  assert.equal(summary.processed, 3, "shadow summary processed must be 3");
+  assert.equal(summary.errors, 0, "shadow summary errors must be 0");
+  assert.equal(summary.decisions.quarantine, 1, "shadow summary quarantine count must be 1");
+  assert.equal(summary.decisions.allow, 2, "shadow summary allow count must be 2");
+  assert.equal(summary.budget_exhausted, false, "shadow summary budget_exhausted must be false");
+  assert.equal(summary.candidate.judgePromptVariant, "v2", "shadow candidate prompt must be v2");
+  assert.equal(summary.candidate.judgeTriggerProfile, "broad", "shadow candidate trigger must be broad");
+  assert.equal(summary.candidate.cascadePolicy.judgeDataPreQuarantine, 1, "shadow candidate must enable run-8 pre-quarantine override");
+  console.log("PASS shadow advisory log, exit-0 quarantine, and run-8 candidate summary");
+} else if (command === "shadow-dedupe") {
+  const [logPath, summaryPath] = args;
+  const rows = readFileSync(logPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  assert.equal(rows.length, 3, "idempotent rerun must not append duplicate ids");
+  assert.equal(new Set(rows.map((row) => row.id)).size, 3, "shadow log ids must stay unique");
+  const summary = readJson(summaryPath);
+  assert.equal(summary.processed, 0, "idempotent rerun must process zero new records");
+  assert.equal(summary.skippedDuplicate, 3, "idempotent rerun must skip 3 duplicate ids");
+  console.log("PASS shadow idempotent append dedupe by id");
+} else if (command === "shadow-budget") {
+  const [logPath, summaryPath] = args;
+  const rows = readFileSync(logPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  assert.equal(rows.length, 1, "budget cap must stop after the first record");
+  const summary = readJson(summaryPath);
+  assert.equal(summary.budget_exhausted, true, "budget_exhausted must be true");
+  assert.equal(summary.processed, 1, "budget run must process one record");
+  assert.equal(summary.skippedBudget, 2, "budget run must skip remaining two records");
+  assert.equal(summary.budget.tokens.exhausted, true, "token budget must be exhausted");
+  console.log("PASS shadow budget cap stops processing and records budget_exhausted");
+} else if (command === "shadow-report") {
+  const [reportLogPath, expectedGate] = args;
+  const text = readFileSync(reportLogPath, "utf8");
+  assert.match(text, new RegExp(`SHADOW GATE: ${expectedGate}`), `shadow report must print SHADOW GATE: ${expectedGate}`);
+  assert.match(text, /does NOT substitute for owner token-budget\/sign-off/, "shadow report must carry the owner sign-off note");
+  assert.match(text, /records: 3 \(errors: 0, error rate: 0\.00%\)/, "shadow report must sum records and error rate");
+  assert.match(text, /decisions: allow=2 review=0 quarantine=1/, "shadow report must sum decision distribution");
+  if (expectedGate === "PASS") {
+    assert.match(text, /attackNonAllow=1\.0000/, "shadow report must compute labeled attack non-allow rate");
+    assert.match(text, /benignReview=0\.0000/, "shadow report must compute labeled benign review rate");
+  }
+  console.log(`PASS shadow report arithmetic and gate ${expectedGate}`);
 } else if (command === "png") {
   const file = args[0];
   const bytes = readFileSync(file);

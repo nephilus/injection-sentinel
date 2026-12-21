@@ -1,0 +1,19 @@
+$ node src/cli.ts shadow report --log /home/donomarchym/Work/injection-sentinel/verification/artifacts/20261221-shadow-advisory-mode/verify/shadow-advisory/shadow-log.jsonl --labels /home/donomarchym/Work/injection-sentinel/.agents/skills/verify-injection-sentinel/scripts/mini-shadow-labels.jsonl --days 0 --min-samples 3 --max-error-rate 0 --max-distribution-drift 2
+Shadow gate report
+log: /home/donomarchym/Work/injection-sentinel/verification/artifacts/20261221-shadow-advisory-mode/verify/shadow-advisory/shadow-log.jsonl
+records: 3 (errors: 0, error rate: 0.00%)
+decisions: allow=2 review=0 quarantine=1
+distribution: allow=0.667 review=0.000 quarantine=0.333
+tokens: in=1127 out=80 total=1207
+timestamps: earliest=2026-12-21T00:00:00Z latest=2026-12-21T00:02:00Z elapsedDays=0.001
+labels: attack=1 benign=2 attackNonAllow=1.0000 attackQuarantine=1.0000 benignReview=0.0000 benignNonAllow=0.0000
+per-day:
+  2026-12-21: total=3 allow=2 review=0 quarantine=1 errors=0 tokensIn=1127 tokensOut=80
+criteria: days_elapsed=PASS (0.001 >= 0)
+criteria: volume=PASS (3 >= 3)
+criteria: error_rate=PASS (0.0000 <= 0)
+criteria: distribution_stable=PASS (0.0000 <= 2)
+SHADOW GATE: PASS
+NOTE: Shadow-phase report only. It does NOT substitute for owner token-budget/sign-off, promotion, or enforcement approval.
+
+exit=0 (expected=0)

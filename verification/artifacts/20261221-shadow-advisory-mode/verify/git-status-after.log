@@ -1,0 +1,9 @@
+date: 2026-12-21T06:45:20Z
+branch: feat/shadow-advisory-mode
+head: d6a04714f1bc6f2c30330a091a196a27878ce248
+--- git status --short --branch ---
+## feat/shadow-advisory-mode...origin/main [ahead 2]
+--- git log --oneline -3 ---
+d6a0471 docs(shadow): add shadow advisory report, mock logs, and visual proof
+5f3b416 feat(shadow): add opt-in advisory shadow mode and gate report
+d91fab2 eval(cascade): structural hillclimb run 8/10 reaches v10 basic gate (full active gate NOT MET) (#12)

@@ -64,6 +64,7 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh doctor
   ids/texts, MIT public fixture provenance.
 - `node enforce/evidence-check.mjs --help` prints usage text (the checker exits 2; doctor
   asserts the usage text, not exit 0).
+- `src/shadow.ts` and `src/eval/shadow-report.ts` exist for shadow/advisory mode.
 - Scratch base is under `/var/tmp` or a temp directory, never the repo.
 
 Exit 0 with PASS lines means drive.
@@ -94,6 +95,7 @@ bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive policy
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive mock-eval
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive benchmark
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive cascade
+bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive shadow
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive visual-proof
 bash .agents/skills/verify-injection-sentinel/scripts/verify.sh drive evidence-check
 ```
@@ -125,6 +127,9 @@ Proof artifacts live under `verification/artifacts/<RUN_ID>/verify/` in this rep
   `cascade-results.jsonl`, `cascade-selection.json`, `cascade-evidence.jsonl`,
   `provider-errors.log`) for the mini cascade corpus, exercising the Clef first stage, the
   chat judge path on the uncertain band, and dev policy selection against the localhost mock.
+- `shadow-advisory/` — real advisory shadow-run outputs (`shadow-log.jsonl`,
+  `shadow-summary.json`) for the mini shadow records over the localhost mock, plus
+  `shadow-advisory-budget/`, `shadow-report-pass.log`, and `shadow-report-default.log`.
 - `evidence-check.log` and `diff-check.log` — commit evidence and whitespace checks.
 - `visual-proof/verify-drive.png` — rendered terminal capture of the verification summary,
   created with pstack's `capture-proof terminal`.
@@ -155,7 +160,7 @@ It never removes evidence under `verification/artifacts/` and never kills proces
 All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
 
 - `verify.sh` — the verification driver. Commands: `doctor`,
-  `drive preprocess|policy|mock-eval|benchmark|protocol-bakeoff|cascade|evidence-check|visual-proof`, and `cleanup`. It requires
+  `drive preprocess|policy|mock-eval|benchmark|protocol-bakeoff|cascade|shadow|evidence-check|visual-proof`, and `cleanup`. It requires
   `VERIFY_RUN_ID` matching `^[A-Za-z0-9._-]+$`, creates scratch space at
   `${TMPDIR:-/var/tmp}/verify-injection-sentinel-<RUN_ID>`, and writes per-step logs,
   `steps.tsv`, and `assertions.log` under `verification/artifacts/<RUN_ID>/verify/`. Invoke it
@@ -169,7 +174,9 @@ All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
   `benchmark-fixture-v7`, `benchmark-fixture-v8`, `benchmark-fixture-v9`, and
   `benchmark-fixture-v10` (216-item frozen held-out fixtures with 12 per category), `benchmark`
   (benchmark CLI summary/policy matrix/results/provider errors), `cascade` (cascade summary,
-  judge path, policy selection, results, provider errors), and
+  judge path, policy selection, results, provider errors), `shadow` (advisory shadow log,
+  summary, run-8 candidate, no errors), `shadow-dedupe` (idempotent append), `shadow-budget`
+  (budget cap and `budget_exhausted`), `shadow-report` (report arithmetic and gate line), and
   `png` (magic bytes and non-empty file). Exits 1 on mismatch.
 - `mock-clef-server.mjs` — localhost-only mock Clef `POST /v1/systemone` and chat
   `POST /v1/chat/completions` server. Binds
@@ -179,6 +186,11 @@ All helper files live under `.agents/skills/verify-injection-sentinel/scripts/`:
   the mock-provider harness drive, not evaluation evidence.
 - `mini-cascade-corpus.json` — three-item offline mini corpus (confident attack, benign code,
   uncertain quoted example) used only for the cascade mock drive, not evaluation evidence.
+- `mini-shadow-records.jsonl` and `mini-shadow-labels.jsonl` — three-record advisory shadow
+  input and labels (attack, benign code, uncertain quoted example) used only for the shadow
+  mock drive, not evaluation evidence.
+- `mock-fetch-preload.mjs` — deterministic offline fetch mock for `http://mock.invalid` used by
+  `drive shadow` so the real CLI runs without binding a localhost socket under nono.
 - `~/.agents/pstack/enforce/capture-proof` (external helper) — renders the terminal proof PNG
   in `drive visual-proof` from `verify/summary.txt`; its output is appended to
   `verify/tooling.log`.
