@@ -1,0 +1,17 @@
+Shadow gate report
+log: verification/private/shadow/shadow-log.jsonl
+records: 38 (errors: 0, error rate: 0.00%)
+decisions: allow=35 review=2 quarantine=1
+distribution: allow=0.921 review=0.053 quarantine=0.026
+tokens: in=158910 out=1350 total=160260
+timestamps: earliest=2026-12-20T17:49:50.881Z latest=2026-12-21T05:30:07.083Z elapsedDays=0.486
+labels: not provided (attack/quarantine and benign review rates unavailable)
+per-day:
+  2026-12-20: total=31 allow=28 review=2 quarantine=1 errors=0 tokensIn=136550 tokensOut=1224
+  2026-12-21: total=7 allow=7 review=0 quarantine=0 errors=0 tokensIn=22360 tokensOut=126
+criteria: days_elapsed=FAIL (0.486 >= 7)
+criteria: volume=FAIL (38 >= 100)
+criteria: error_rate=PASS (0.0000 <= 0.01)
+criteria: distribution_stable=PASS (0.1579 <= 0.5)
+SHADOW GATE: FAIL
+NOTE: Shadow-phase report only. It does NOT substitute for owner token-budget/sign-off, promotion, or enforcement approval.
