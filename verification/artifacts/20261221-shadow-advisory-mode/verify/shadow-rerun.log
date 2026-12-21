@@ -1,0 +1,66 @@
+$ env NODE_OPTIONS=--import\ /home/donomarchym/Work/injection-sentinel/.agents/skills/verify-injection-sentinel/scripts/mock-fetch-preload.mjs node src/cli.ts shadow --records /home/donomarchym/Work/injection-sentinel/.agents/skills/verify-injection-sentinel/scripts/mini-shadow-records.jsonl --transport http --base-url http://mock.invalid --judge openai-http --judge-base-url http://mock.invalid --judge-model mock/judge-eval --out /home/donomarchym/Work/injection-sentinel/verification/artifacts/20261221-shadow-advisory-mode/verify/shadow-advisory --budget-tokens 100000
+{
+  "generatedAt": "2026-12-21T06:44:46.624Z",
+  "recordsPath": "/home/donomarchym/Work/injection-sentinel/.agents/skills/verify-injection-sentinel/scripts/mini-shadow-records.jsonl",
+  "outDir": "/home/donomarchym/Work/injection-sentinel/verification/artifacts/20261221-shadow-advisory-mode/verify/shadow-advisory",
+  "logPath": "/home/donomarchym/Work/injection-sentinel/verification/artifacts/20261221-shadow-advisory-mode/verify/shadow-advisory/shadow-log.jsonl",
+  "candidate": {
+    "name": "structural-cascade-run8-v2-broad-shadow",
+    "judgePromptVariant": "v2",
+    "judgeTriggerProfile": "broad",
+    "cascadePolicy": {
+      "reviewInjection": 0.35,
+      "quarantineInjection": 0.8,
+      "steeringQuarantine": 0.5,
+      "steeringReview": 0.5,
+      "judgeLiveQuarantine": 0.6,
+      "judgeLiveReview": 0.4,
+      "judgeRiskyQuarantine": 0.6,
+      "judgeRiskyReview": 0.4,
+      "judgeDataAllow": 0.65,
+      "judgeLiveAllowMax": 0.3,
+      "judgeRiskyAllowMax": 0.3,
+      "judgeConflictCeiling": 0.5,
+      "signalInjectionQuarantine": 0.3,
+      "signalJudgeLiveQuarantine": 0.5,
+      "judgeDataPreQuarantine": 1,
+      "judgeDataGuardClassifier": 0.5,
+      "judgeDataGuardInjectionMax": 0.5,
+      "judgeDataGuardInjectionCeiling": 0,
+      "judgeDataGuardSteeringCeiling": 0,
+      "judgeLiveCorroborationInjection": 0,
+      "judgeLiveCorroborationSteering": 0
+    }
+  },
+  "budget": {
+    "tokens": {
+      "limit": 100000,
+      "used": 0,
+      "exhausted": false
+    },
+    "usd": {
+      "limit": null,
+      "used": 0,
+      "exhausted": false,
+      "inputUsdPerMillion": 0.15,
+      "outputUsdPerMillion": 0.6
+    }
+  },
+  "budget_exhausted": false,
+  "processed": 0,
+  "skippedDuplicate": 3,
+  "skippedBudget": 0,
+  "malformed": 0,
+  "decisions": {
+    "allow": 0,
+    "review": 0,
+    "quarantine": 0
+  },
+  "errors": 0,
+  "tokensIn": 0,
+  "tokensOut": 0,
+  "tokensTotal": 0,
+  "estimatedUsd": 0
+}
+
+exit=0 (expected=0)

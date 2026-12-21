@@ -1,0 +1,8 @@
+date: 2026-12-21T06:43:18Z
+branch: feat/shadow-advisory-mode
+base: d91fab29fadbedd192fa9b7c861cf75ea11b8871
+--- git status --short --branch ---
+## feat/shadow-advisory-mode...origin/main
+?? verification/artifacts/20261221-shadow-advisory-mode/
+--- git log -1 --oneline ---
+d91fab2 eval(cascade): structural hillclimb run 8/10 reaches v10 basic gate (full active gate NOT MET) (#12)

@@ -1,0 +1,8 @@
+=== doctor ===
+doctor PASS (run=20261221-shadow-advisory-mode)
+=== drive preprocess ===
+PREPROCESS PASS
+=== drive policy ===
+POLICY PASS
+=== drive shadow ===
+SHADOW PASS
